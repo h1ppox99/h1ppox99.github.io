@@ -1,0 +1,87 @@
+/* Claude callout */
+.callout[data-callout="todo-claude"] {
+    --callout-color: 217, 119, 87;
+}
+
+.callout[data-callout="todo-claude"] .callout-title-inner {
+    font-size: 0;
+}
+
+.callout[data-callout="todo-claude"] .callout-title-inner::before {
+    content: "TODO";
+    font-size: var(--font-ui-medium);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.callout[data-callout="todo-claude"] .callout-icon {
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: 100%;
+    mask-size: 100%;
+    -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>');
+    mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>');
+}
+
+/* Definition callout — same colour as the info/tip callouts (teal),
+   using the "≝" (defined-as) glyph as the icon. */
+.callout[data-callout="definition"] {
+    --callout-color: var(--ctp-teal);
+}
+
+/* Replace the default Lucide icon with a bookmark icon (Lucide "bookmark"). */
+.callout[data-callout="definition"] .callout-icon {
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: 100%;
+    mask-size: 100%;
+    -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>');
+    mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>');
+}
+
+/* Formula callout — the AnuPpuccin theme gives it a special stripped-down
+   style (transparent body, faint 0.05 title, hidden icon/fold). Override
+   those so it renders with the EXACT same setup as basic vanilla-plus
+   callouts (info/note/def): colored title tint + colored left border +
+   mantle body + visible icon/fold. Colour is left as the theme's
+   --ctp-text (unchanged). */
+.callout[data-callout="formula"] {
+    background-color: transparent !important;
+}
+
+/* Title: same tint + border as basic callouts (theme forced it to 0.05). */
+.callout[data-callout="formula"] > .callout-title {
+    background-color: rgba(var(--callout-color), var(--callout-title-opacity, 0.1)) !important;
+    border-left: var(--size-2-3) solid rgb(var(--callout-color)) !important;
+}
+
+/* Un-hide the icon and fold arrow (theme set them to display: none). */
+.callout[data-callout="formula"] > .callout-title .callout-icon,
+.callout[data-callout="formula"] > .callout-title .callout-fold {
+    display: flex !important;
+}
+
+/* Body fill: same neutral mantle colour basic callouts use. */
+.callout[data-callout="formula"] .callout-content {
+    background-color: rgb(var(--ctp-mantle)) !important;
+}
+
+/* Love callout */
+.callout[data-callout="love"] {
+    --callout-color: var(--ctp-pink);
+}
+
+.callout[data-callout="love"] .callout-icon {
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: 100%;
+    mask-size: 100%;
+    -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="black"/></svg>');
+    mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="black"/></svg>');
+}

@@ -1,3 +1,590 @@
 @use "./variables.scss" as *;
 
-// put your custom CSS here!
+// Computer Modern Unicode (OFL, via the computer-modern npm package), self-hosted.
+@font-face {
+  font-family: "CMU Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("static/fonts/cmu-serif-500-roman.woff2") format("woff2");
+}
+@font-face {
+  font-family: "CMU Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("static/fonts/cmu-serif-500-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "CMU Serif";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("static/fonts/cmu-serif-700-roman.woff2") format("woff2");
+}
+@font-face {
+  font-family: "CMU Serif";
+  font-style: italic;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("static/fonts/cmu-serif-700-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "CMU Typewriter Text";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("static/fonts/cmu-typewriter-text-500-roman.woff2") format("woff2");
+}
+
+// Headings bold, like LaTeX section titles (same as the vault)
+h1, h2, h3, h4, h5, h6, .page-title {
+  font-weight: 700;
+}
+
+// Colors and fonts live in quartz.config.yaml (theme section).
+// This file adds the vault's custom callouts in Quartz's callout format.
+
+$icon-bookmark: url('data:image/svg+xml; utf8, <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>');
+$icon-heart: url('data:image/svg+xml; utf8, <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="black"/></svg>');
+$icon-sigma: url('data:image/svg+xml; utf8, <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7V4H6l6 8-6 8h12v-3"/></svg>');
+$icon-terminal: url('data:image/svg+xml; utf8, <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>');
+
+// Callouts: tinted title band + colored left edge + paper body, muted ink colors.
+// Same look as the vault's garden.css snippet.
+$callout-light: (
+  "note": #284d78, "abstract": #284d78, "summary": #284d78, "tldr": #284d78,
+  "info": #1a7da4, "todo": #1a7da4, "tip": #1a7da4, "hint": #1a7da4, "important": #1a7da4,
+  "success": #408750, "check": #408750, "done": #408750,
+  "question": #408750, "help": #408750, "faq": #408750,
+  "warning": #c4911e, "caution": #c4911e, "attention": #c4911e,
+  "failure": #c8482b, "fail": #c8482b, "missing": #c8482b,
+  "danger": #c8482b, "error": #c8482b, "bug": #c8482b,
+  "example": #7a52a0, "quote": #9a8e76, "cite": #9a8e76,
+  "definition": #1a7da4, "love": #d0508f, "formula": #284d78, "todo-claude": #d97757,
+);
+$callout-dark: (
+  "note": #8fb9de, "abstract": #8fb9de, "summary": #8fb9de, "tldr": #8fb9de,
+  "info": #4fb3d9, "todo": #4fb3d9, "tip": #4fb3d9, "hint": #4fb3d9, "important": #4fb3d9,
+  "success": #8cc88c, "check": #8cc88c, "done": #8cc88c,
+  "question": #8cc88c, "help": #8cc88c, "faq": #8cc88c,
+  "warning": #f0c85a, "caution": #f0c85a, "attention": #f0c85a,
+  "failure": #e0552f, "fail": #e0552f, "missing": #e0552f,
+  "danger": #e0552f, "error": #e0552f, "bug": #e0552f,
+  "example": #bea0e6, "quote": #7191b8, "cite": #7191b8,
+  "definition": #4fb3d9, "love": #f08cbf, "formula": #8fb9de, "todo-claude": #e0552f,
+);
+
+@each $name, $c in $callout-light {
+  .callout[data-callout="#{$name}"] {
+    --color: #{$c};
+    --border: #{$c};
+    --bg: #{rgba($c, 0.16)};
+  }
+}
+@each $name, $c in $callout-dark {
+  :root[saved-theme="dark"] .callout[data-callout="#{$name}"] {
+    --color: #{$c};
+    --border: #{$c};
+    --bg: #{rgba($c, 0.2)};
+  }
+}
+
+.callout {
+  &[data-callout="definition"] { --callout-icon: #{$icon-bookmark}; }
+  &[data-callout="love"] { --callout-icon: #{$icon-heart}; }
+  &[data-callout="formula"] { --callout-icon: #{$icon-sigma}; }
+  &[data-callout="todo-claude"] { --callout-icon: #{$icon-terminal}; }
+}
+
+:root { --callout-body: #efe6d0; }
+:root[saved-theme="dark"] { --callout-body: #0b1f3a; }
+
+blockquote.callout,
+.callout {
+  margin: 1rem 0;
+  padding: 0;
+  border: none;
+  border-left: 3px solid var(--border);
+  border-radius: 4px;
+  background-color: var(--callout-body);
+
+  &::before {
+    content: none;
+  }
+
+  & > .callout-title {
+    padding: 0.45rem 0.9rem;
+    margin: 0;
+    background-color: var(--bg);
+  }
+
+  & > .callout-content {
+    padding: 0 0.9rem;
+
+    & > :first-child { margin-top: 0.6rem; }
+    & > :last-child { margin-bottom: 0.7rem; }
+  }
+
+  &.is-collapsed > .callout-content > * {
+    margin: 0;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Styling ported from jzhao.xyz (github.com/jackyzha0/jackyzha0.github.io),
+// MIT License, Copyright (c) 2021 jackyzha0. Trimmed to what fits this site.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Dates and meta in italic (his site uses a handwritten font here)
+.content-meta,
+.recent-notes .meta {
+  font-style: italic;
+}
+
+body {
+  position: relative;
+  min-height: 100vh;
+  font-synthesis: style;
+}
+
+// Sidebar lists: "Selected Writing" / "Recent Notes"
+.recent-notes {
+  & > h3 {
+    margin: 0.5rem 0 0 0;
+    font-size: 1rem;
+  }
+
+  & > ul.recent-ul {
+    list-style: none;
+    margin-top: 1rem;
+    padding-left: 0;
+
+    & > li {
+      margin: 1rem 0;
+
+      .section > .desc > h3 > a {
+        background-color: transparent;
+      }
+
+      .section > .meta {
+        margin: 0 0 0.5rem 0;
+        opacity: 0.6;
+      }
+    }
+  }
+
+  // "See N more" link: dimmed and underlined
+  & > p > a {
+    font-weight: 400;
+    color: var(--darkgray);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+    opacity: 0.6;
+
+    &:hover {
+      color: var(--darkgray);
+      opacity: 0.85;
+    }
+  }
+}
+
+// Scene break: * * * in the accent color
+hr {
+  overflow: visible;
+  padding: 0;
+  height: 0;
+  margin: 2em auto;
+  border: none;
+  text-align: center;
+  width: 100%;
+
+  &:after {
+    content: "* * *";
+    display: inline-block;
+    margin: -1em 0 0.5em;
+    font-size: 1.5em;
+    padding: 0.5em 1em;
+    color: var(--tertiary);
+  }
+}
+
+// Link hover stays in the link's color family
+[saved-theme] a:hover {
+  color: color-mix(in srgb, var(--secondary) 78%, white);
+}
+
+// Search collapsed to just the magnifying-glass icon
+.search {
+  min-width: 0;
+  max-width: none;
+  flex-grow: 0 !important;
+
+  & > .search-button {
+    border: none;
+    background: none;
+    width: auto;
+    height: 20px;
+    padding: 0;
+
+    & > p {
+      display: none;
+    }
+
+    & svg {
+      margin: 0;
+      width: 16px;
+      min-width: 16px;
+      height: 16px;
+    }
+  }
+}
+
+@media all and ($mobile) {
+  .sidebar.left > .flex-component {
+    width: 100%;
+  }
+}
+
+// Dark-mode toggle aligned with the search icon
+.darkmode {
+  height: 20px;
+  width: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  & svg {
+    position: static;
+  }
+}
+
+// Blockquotes: a large hanging quotation mark instead of a left bar
+blockquote {
+  border-left: none;
+  padding-left: 0;
+  position: relative;
+  margin: 1.5rem 0 1.5rem 2.5rem;
+
+  &::before {
+    content: "\201C";
+    position: absolute;
+    left: -2.5rem;
+    top: 0;
+    transform: translateY(-0.08em);
+    font-family: var(--headerFont);
+    font-size: 3.5rem;
+    line-height: 1;
+    color: var(--secondary);
+    opacity: 0.4;
+  }
+
+  @media all and ($mobile) {
+    margin-left: 1.75rem;
+
+    &::before {
+      left: -1.75rem;
+      font-size: 2.75rem;
+    }
+  }
+}
+
+// Footnote markers in the accent color
+.data-footnote-ref,
+a[data-footnote-ref] {
+  color: var(--tertiary);
+  font-weight: 600;
+}
+
+sup:has(> a[data-footnote-ref]) {
+  line-height: 0;
+  vertical-align: baseline;
+  position: relative;
+  top: -0.5em;
+  font-size: 0.75em;
+}
+
+.data-footnote-backref {
+  font-variant-emoji: text;
+}
+
+// Links inside articles: accent underline instead of a pill background
+article a.internal {
+  background-color: transparent;
+  padding: 0;
+  border-radius: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--tertiary);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 2px;
+
+  &:has(> img) {
+    text-decoration: none;
+  }
+
+  &.tag-link {
+    text-decoration: none;
+    background-color: color-mix(in srgb, var(--tertiary) 12%, transparent);
+  }
+}
+
+// Smooth light/dark swap
+* {
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    fill 0.15s ease;
+}
+
+// Fade-in cascade on page load
+body.animation-ready #quartz-body {
+  [saved-theme="dark"] & {
+    --animation-name: fade2;
+  }
+
+  [saved-theme="light"] & {
+    --animation-name: fade;
+  }
+
+  @for $i from 1 through 4 {
+    @for $j from 1 through 8 {
+      & > *:nth-child(#{$i}) > *:nth-child(#{$j}) {
+        animation: var(--animation-name) 0.5s ease 1 normal backwards;
+        animation-delay: #{0.2 + 0.45 * ($i - 1) + 0.15 * ($j - 1)}s;
+      }
+    }
+  }
+}
+
+@keyframes fade {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes fade2 {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+// Italic "Welcome!" on the homepage
+p.welcome {
+  font-style: italic;
+  font-size: 1.4rem;
+  color: var(--secondary);
+  margin-bottom: 0.5rem;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Code blocks: same "window" as the vault's code-highlight.css snippet.
+// Square frame, language bar with three squares, rust line numbers,
+// navy code with rust strings and muted italic comments. IBM Plex Mono.
+// ─────────────────────────────────────────────────────────────────────────────
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("static/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("static/fonts/ibm-plex-mono-latin-400-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("static/fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("static/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("static/fonts/jetbrains-mono-latin-600-normal.woff2") format("woff2");
+}
+
+:root {
+  --gc-bg: #ffffff;
+  --gc-frame: #c8cfdb;
+  --gc-bar: #f2f4f8;
+  --gc-bar-text: #6b7a94;
+  --gc-num: #c8482b;
+  --gc-num-rule: #f1d9d2;
+  --gc-font: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --gc-size: 0.82em;
+  --gc-line: 1.7;
+  --gc-gutter: 2.6em;
+  --code-normal: #2d4673;
+  --code-keyword: #16294e;
+  --code-string: #c8482b;
+  --code-comment: #9a8e76;
+}
+
+figure[data-rehype-pretty-code-figure] {
+  margin: 1.2rem 0;
+}
+
+article pre:has(> code) {
+  position: relative;
+  background: var(--gc-bg);
+  border: 1px solid var(--gc-frame);
+  border-radius: 0;
+  padding: 0;
+  overflow: hidden;
+
+  // language bar
+  &::before {
+    content: attr(data-language);
+    display: block;
+    height: 26px;
+    line-height: 26px;
+    box-sizing: border-box;
+    padding: 0 0.8em;
+    background: var(--gc-bar);
+    border-bottom: 1px solid var(--gc-frame);
+    color: var(--gc-bar-text);
+    font-family: var(--gc-font);
+    font-size: 0.72em;
+    letter-spacing: 0.04em;
+  }
+  &[data-language="plaintext"]::before {
+    content: "text";
+  }
+
+  // three small squares on the right of the bar
+  &::after {
+    content: "";
+    position: absolute;
+    top: 9px;
+    right: 12px;
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--gc-frame);
+    box-shadow:
+      -11px 0 0 -1px var(--gc-bar),
+      -11px 0 0 0 var(--gc-frame),
+      -22px 0 0 -1px var(--gc-bar),
+      -22px 0 0 0 var(--gc-frame);
+    pointer-events: none;
+  }
+
+  & > code {
+    display: grid !important; // grid drops the newline text nodes between lines
+    overflow-x: auto;
+    white-space: pre;
+    padding: 0.6em 1em 0.6em 0;
+    background: transparent;
+    border: none;
+    color: var(--code-normal);
+    font-family: var(--gc-font);
+    font-size: var(--gc-size);
+    line-height: var(--gc-line);
+    counter-reset: gc-line;
+
+    // every token in navy, then the few roles the vault colors differently
+    & span {
+      color: var(--code-normal) !important;
+    }
+    & span[data-token-type="keyword"] {
+      color: var(--code-keyword) !important;
+      font-weight: 600;
+    }
+    & span[data-token-type="string"] {
+      color: var(--code-string) !important;
+    }
+    & span[data-token-type="comment"] {
+      color: var(--code-comment) !important;
+      font-style: italic;
+    }
+
+    // rust line numbers in a gutter
+    & > [data-line] {
+      display: block;
+      counter-increment: gc-line;
+      padding-left: calc(var(--gc-gutter) + 0.9em);
+      position: relative;
+      border-left: none;
+
+      &::before {
+        content: counter(gc-line);
+        position: absolute;
+        left: 0;
+        width: var(--gc-gutter);
+        padding-right: 0.6em;
+        box-sizing: border-box;
+        text-align: right;
+        border-right: 1px solid var(--gc-num-rule);
+        color: var(--gc-num);
+        user-select: none;
+      }
+    }
+  }
+
+  // copy button sits in the bar, left of the squares
+  & > .clipboard-button {
+    top: 3px;
+    right: 44px;
+    margin: 0;
+    padding: 0.1em 0.5em;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: var(--gc-bar-text);
+  }
+}
+
+// Inline code: JetBrains Mono on the code background, like the vault
+article :not(pre) > code {
+  font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  background: #efe6d0;
+  border: none;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Sidenotes (placed by the script in quartz.ts): footnotes repeated in the right
+// margin on wide screens, next to the line that cites them, as on LessWrong.
+// ─────────────────────────────────────────────────────────────────────────────
+.center {
+  position: relative;
+}
+
+.sidenote {
+  display: none;
+}
+
+@media all and ($desktop) {
+  .sidenote {
+    display: block;
+    position: absolute;
+    left: calc(100% + 2.5rem);
+    width: calc(#{$sidePanelWidth} - 4.5rem);
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--darkgray);
+
+    & p {
+      display: inline;
+      margin: 0;
+    }
+
+    & .sidenote-num {
+      color: var(--tertiary);
+      font-weight: 600;
+      margin-right: 0.35em;
+    }
+  }
+}
