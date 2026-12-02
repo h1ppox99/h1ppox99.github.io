@@ -588,3 +588,44 @@ article :not(pre) > code {
     }
   }
 }
+
+// Table of contents: at the scale of the sidenotes, so it reads as a margin aid
+// rather than a second column of text. Sections stand out, subsections recede.
+.toc {
+  & .toc-header h3 {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gray);
+  }
+
+  & .toc-content.overflow {
+    margin: 0.4rem 0 0;
+    font-size: 0.8rem;
+    line-height: 1.3;
+
+    & > li {
+      margin: 0 0 0.3rem;
+    }
+
+    & > li > a {
+      opacity: 0.45;
+    }
+
+    & > li > a.in-view {
+      opacity: 0.9;
+    }
+
+    & .depth-1 {
+      padding-left: 0.8rem;
+      font-size: 0.74rem;
+      margin-bottom: 0.15rem;
+    }
+
+    & .depth-2 {
+      padding-left: 1.6rem;
+      font-size: 0.74rem;
+    }
+  }
+}
