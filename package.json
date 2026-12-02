@@ -1,6 +1,6 @@
 {
   "name": "@jackyzha0/quartz",
-  "description": "🌱 publish your digital garden and notes as a website",
+  "description": "\ud83c\udf31 publish your digital garden and notes as a website",
   "private": true,
   "version": "5.2.2",
   "type": "module",
@@ -23,7 +23,8 @@
     "changeset": "changeset",
     "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
     "sync": "node scripts/sync-vault.mjs",
-    "preview": "node scripts/sync-vault.mjs && npx quartz build --serve"
+    "preview": "node scripts/sync-vault.mjs && npx quartz build --serve",
+    "standalone": "node scripts/build-standalone.mjs"
   },
   "engines": {
     "npm": ">=10.9.2",

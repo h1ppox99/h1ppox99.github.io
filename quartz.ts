@@ -3,11 +3,18 @@ import { registerCondition } from "./quartz/plugins/loader/conditions"
 import { RecentNotes } from "@quartz-community/recent-notes"
 import type { QuartzComponent } from "@quartz-community/types"
 
+// Standalone mode (scripts/build-standalone.mjs): one post built on its own, with the
+// site's look, for hosting before the whole site is public. The post is the page's
+// index, so it must still get the post layout, and the title links to GitHub.
+const STANDALONE = process.env.STANDALONE_BASEURL
+const isHome = (slug: unknown) => !STANDALONE && slug === "index"
+
 // Homepage-only sidebar lists ("Selected Writing", "Recent Notes"). Posts show the
 // page title (a link home) and their table of contents on the left instead.
-registerCondition("is-index", (props) => props.fileData.slug === "index")
+registerCondition("is-index", (props) => isHome(props.fileData.slug))
+registerCondition("is-post", (props) => !isHome(props.fileData.slug))
 
-const config = await loadQuartzConfig()
+const config = await loadQuartzConfig(STANDALONE ? { baseUrl: STANDALONE } : undefined)
 export default config
 
 // Left sidebar, modeled on jzhao.xyz: title + search, then "Selected Writing"
@@ -23,7 +30,7 @@ const selectedWritingList = RecentNotes({
   filter: (f) => isNote(f.slug ?? "") && f.frontmatter?.featured === true,
 })
 const selectedWriting: QuartzComponent = (props) =>
-  props.fileData.slug === "index" ? selectedWritingList(props) : null
+  isHome(props.fileData.slug) ? selectedWritingList(props) : null
 selectedWriting.css = selectedWritingList.css
 selectedWriting.beforeDOMLoaded = selectedWritingList.beforeDOMLoaded
 selectedWriting.afterDOMLoaded = selectedWritingList.afterDOMLoaded
@@ -78,6 +85,13 @@ const base = await loadQuartzLayout()
 const left = [...(base.defaults.left ?? [])]
 // index 0 is the title/search row
 left.splice(1, 0, selectedWriting)
-const right = [...(base.defaults.right ?? []), Sidenotes]
+// In standalone mode there is no homepage: the site title points to the GitHub profile.
+const ProfileLink: QuartzComponent = () => null
+ProfileLink.afterDOMLoaded = `
+document.addEventListener("nav", () => {
+  document.querySelectorAll(".page-title a").forEach((a) => a.setAttribute("href", "https://github.com/h1ppox99"))
+})
+`
+const right = [...(base.defaults.right ?? []), Sidenotes, ...(STANDALONE ? [ProfileLink] : [])]
 
 export const layout = await loadQuartzLayout({ defaults: { left, right } })
