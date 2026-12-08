@@ -81,6 +81,35 @@ document.addEventListener("nav", () => {
 })
 `
 
+// Table of contents: highlight only the section being read (the last heading above the
+// upper third of the window), instead of every section that is on screen or already passed.
+// Styles are in quartz/styles/custom.scss (.toc-current).
+const TocCurrent: QuartzComponent = () => null
+TocCurrent.afterDOMLoaded = `
+document.addEventListener("nav", () => {
+  const links = [...document.querySelectorAll(".toc-content a[data-for]")]
+  const items = links
+    .map((a) => ({ a, h: document.getElementById(a.dataset.for) }))
+    .filter((x) => x.h)
+  if (!items.length) return
+  let frame = 0
+  const update = () => {
+    const line = window.innerHeight / 3
+    let current = items[0]
+    for (const x of items) if (x.h.getBoundingClientRect().top <= line) current = x
+    for (const x of items) x.a.classList.toggle("toc-current", x === current)
+  }
+  const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update) }
+  schedule()
+  document.addEventListener("scroll", schedule, { capture: true, passive: true })
+  window.addEventListener("resize", schedule)
+  window.addCleanup?.(() => {
+    document.removeEventListener("scroll", schedule, { capture: true })
+    window.removeEventListener("resize", schedule)
+  })
+})
+`
+
 const base = await loadQuartzLayout()
 const left = [...(base.defaults.left ?? [])]
 // index 0 is the title/search row
@@ -92,6 +121,6 @@ document.addEventListener("nav", () => {
   document.querySelectorAll(".page-title a").forEach((a) => a.setAttribute("href", "https://github.com/h1ppox99"))
 })
 `
-const right = [...(base.defaults.right ?? []), Sidenotes, ...(STANDALONE ? [ProfileLink] : [])]
+const right = [...(base.defaults.right ?? []), Sidenotes, TocCurrent, ...(STANDALONE ? [ProfileLink] : [])]
 
 export const layout = await loadQuartzLayout({ defaults: { left, right } })

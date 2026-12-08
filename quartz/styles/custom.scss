@@ -613,8 +613,13 @@ article :not(pre) > code {
       opacity: 0.45;
     }
 
+    // the plugin darkens every heading on screen or passed; only the current one counts
     & > li > a.in-view {
-      opacity: 0.9;
+      opacity: 0.45;
+    }
+
+    & > li > a.toc-current {
+      opacity: 1;
     }
 
     & .depth-1 {
