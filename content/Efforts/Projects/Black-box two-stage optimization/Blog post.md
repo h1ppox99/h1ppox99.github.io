@@ -15,9 +15,6 @@ permalink: posts/black-box-two-stage-optimization
 Original report: [Solving Two-Stage Black-Box Linear Optimization with a Zero-order Oracle](https://h1ppox99.github.io/Projects-reports/MIT_project_report.pdf).*
 
 ![[Efforts/Projects/Black-box two-stage optimization/Blog assets/critical-regions.png]]
-
-*The downstream cost is affine on each colored region. The method finds these slopes from a few well-chosen queries.*
-
 # Decisions with hidden consequences
 
 In a robotic warehouse [^1], orders arrive by batch every 3 minutes and optimizing the processing of these orders comes with a ton of technical challenges. In a nutshell, a core question asks: how to assign shelves to orders and route robots to carry them to workstations where people would build the orders?

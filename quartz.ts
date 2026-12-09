@@ -81,31 +81,97 @@ document.addEventListener("nav", () => {
 })
 `
 
-// Table of contents: highlight only the section being read (the last heading above the
-// upper third of the window), instead of every section that is on screen or already passed.
-// Styles are in quartz/styles/custom.scss (.toc-current).
-const TocCurrent: QuartzComponent = () => null
-TocCurrent.afterDOMLoaded = `
+// Table of contents as on LessWrong: at rest, only a hairline in the left sidebar, with a
+// tick per heading (placed where the heading sits in the post) and a darker bar for the
+// part of the post on screen. Hovering the sidebar fades the section titles in next to
+// their ticks; the section being read is dark. Built from the TOC plugin's links, which
+// stay hidden (and come back if this script doesn't run). Phones keep no TOC.
+// Styles are in quartz/styles/custom.scss (.toc-rail).
+const TocRail: QuartzComponent = () => null
+TocRail.afterDOMLoaded = `
 document.addEventListener("nav", () => {
+  document.querySelectorAll(".toc-rail").forEach((n) => n.remove())
+  document.body.classList.remove("has-toc-rail")
+  const sidebar = document.querySelector(".sidebar.left")
+  const article = document.querySelector(".center article")
   const links = [...document.querySelectorAll(".toc-content a[data-for]")]
   const items = links
-    .map((a) => ({ a, h: document.getElementById(a.dataset.for) }))
+    .map((a) => ({ a, h: document.getElementById(a.dataset.for), sub: !a.closest("li")?.classList.contains("depth-0") }))
     .filter((x) => x.h)
-  if (!items.length) return
-  let frame = 0
+  if (!sidebar || !article || items.length < 2) return
+
+  const rail = document.createElement("nav")
+  rail.className = "toc-rail"
+  rail.setAttribute("aria-label", "Table of contents")
+  rail.innerHTML = '<div class="toc-rail-line"></div><div class="toc-rail-window"></div>'
+  for (const x of items) {
+    x.tick = document.createElement("span")
+    x.tick.className = "toc-rail-tick" + (x.sub ? " sub" : "")
+    x.label = document.createElement("a")
+    x.label.className = "toc-rail-label" + (x.sub ? " sub" : "")
+    x.label.href = "#" + x.h.id
+    x.label.textContent = x.a.textContent.trim()
+    rail.append(x.tick, x.label)
+  }
+  sidebar.appendChild(rail)
+  document.body.classList.add("has-toc-rail")
+  const win = rail.querySelector(".toc-rail-window")
+
+  const layout = () => {
+    if (getComputedStyle(rail).display === "none") return
+    const H = rail.clientHeight
+    const top = article.getBoundingClientRect().top + window.scrollY
+    const len = Math.max(article.offsetHeight - window.innerHeight * 0.5, 1)
+    const frac = (y) => Math.min(Math.max((y - top) / len, 0), 1)
+    for (const x of items) {
+      x.y = frac(x.h.getBoundingClientRect().top + window.scrollY) * H
+      x.tick.style.top = x.y + "px"
+    }
+    // labels sit at their tick, pushed down when they would overlap, then back up from the bottom
+    let next = 0
+    for (const x of items) {
+      x.ly = Math.max(x.y - 8, next)
+      next = x.ly + x.label.offsetHeight + 4
+    }
+    let limit = H
+    for (const x of [...items].reverse()) {
+      x.ly = Math.max(Math.min(x.ly, limit - x.label.offsetHeight), 0)
+      limit = x.ly - 4
+      x.label.style.top = x.ly + "px"
+    }
+    update()
+  }
   const update = () => {
+    const H = rail.clientHeight
+    const top = article.getBoundingClientRect().top + window.scrollY
+    const len = Math.max(article.offsetHeight - window.innerHeight * 0.5, 1)
+    const a = Math.min(Math.max((window.scrollY - top) / len, 0), 1)
+    const b = Math.min(Math.max((window.scrollY + window.innerHeight - top) / len, 0), 1)
+    win.style.top = a * H + "px"
+    win.style.height = Math.max((b - a) * H, 6) + "px"
     const line = window.innerHeight / 3
     let current = items[0]
     for (const x of items) if (x.h.getBoundingClientRect().top <= line) current = x
-    for (const x of items) x.a.classList.toggle("toc-current", x === current)
+    for (const x of items) {
+      x.label.classList.toggle("current", x === current)
+      x.tick.classList.toggle("current", x === current)
+    }
   }
-  const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update) }
-  schedule()
-  document.addEventListener("scroll", schedule, { capture: true, passive: true })
-  window.addEventListener("resize", schedule)
+  let frame = 0
+  const schedule = (fn) => () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fn) }
+  const onScroll = schedule(update)
+  const onResize = schedule(layout)
+  layout()
+  document.fonts?.ready.then(onResize)
+  const observer = new ResizeObserver(onResize)
+  observer.observe(article)
+  observer.observe(rail)
+  document.addEventListener("scroll", onScroll, { capture: true, passive: true })
+  window.addEventListener("resize", onResize)
   window.addCleanup?.(() => {
-    document.removeEventListener("scroll", schedule, { capture: true })
-    window.removeEventListener("resize", schedule)
+    observer.disconnect()
+    document.removeEventListener("scroll", onScroll, { capture: true })
+    window.removeEventListener("resize", onResize)
   })
 })
 `
@@ -121,6 +187,6 @@ document.addEventListener("nav", () => {
   document.querySelectorAll(".page-title a").forEach((a) => a.setAttribute("href", "https://github.com/h1ppox99"))
 })
 `
-const right = [...(base.defaults.right ?? []), Sidenotes, TocCurrent, ...(STANDALONE ? [ProfileLink] : [])]
+const right = [...(base.defaults.right ?? []), Sidenotes, TocRail, ...(STANDALONE ? [ProfileLink] : [])]
 
 export const layout = await loadQuartzLayout({ defaults: { left, right } })

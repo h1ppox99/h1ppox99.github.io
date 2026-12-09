@@ -140,9 +140,26 @@ blockquote.callout,
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Dates and meta in italic (his site uses a handwritten font here)
-.content-meta,
-.recent-notes .meta {
+.content-meta {
   font-style: italic;
+}
+
+// Post intro: when a post opens with a paragraph that is all italic (context, PDF link),
+// set it apart with a slate rule on the left, like a quote block in Obsidian.
+body[data-slug^="posts/"] article .markdown-rendered > p:first-child:has(> em:only-child) {
+  margin: 0 0 1.75rem;
+  padding: 0.1rem 0 0.1rem 1rem;
+  border-left: 2px solid #5c6f91;
+  color: #5c6f91;
+
+  & a {
+    color: var(--secondary);
+  }
+}
+
+// Sidebar post lists: titles only, no dates
+.recent-notes .meta {
+  display: none;
 }
 
 // Post date and reading time: a calendar and a clock icon (Tabler, MIT) instead of the
@@ -192,6 +209,7 @@ p.content-meta {
 @media all and ($desktop) {
   .page-header {
     position: relative;
+    margin-bottom: 1.4rem; // the date line left the flow; keep air under the title
   }
   p.content-meta {
     position: absolute;
@@ -698,6 +716,93 @@ article :not(pre) > code {
   }
 }
 
+// LessWrong-style table of contents (built by TocRail in quartz.ts). At rest: a hairline,
+// one tick per heading and a darker bar for the part of the post on screen. Hovering the
+// sidebar (or tabbing into it) fades the section titles in beside their ticks.
+body.has-toc-rail .sidebar.left > .toc {
+  display: none;
+}
+
+.toc-rail {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 1.75rem 0 0.5rem;
+
+  & .toc-rail-line {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--lightgray);
+  }
+
+  & .toc-rail-window {
+    position: absolute;
+    left: -1px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--darkgray);
+    opacity: 0.55;
+    transition: top 0.08s linear, height 0.08s linear;
+  }
+
+  & .toc-rail-tick {
+    position: absolute;
+    left: 0;
+    width: 6px;
+    height: 1px;
+    background: var(--gray);
+
+    &.sub {
+      width: 3px;
+      opacity: 0.7;
+    }
+    &.current {
+      background: var(--dark);
+    }
+  }
+
+  & .toc-rail-label {
+    position: absolute;
+    left: 0.9rem;
+    right: 0;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    color: var(--gray);
+    font-weight: 400;
+    text-decoration: none;
+    background: none;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, color 0.18s ease;
+
+    &.sub {
+      left: 1.6rem;
+      font-size: 0.74rem;
+    }
+    &.current {
+      color: var(--dark);
+      font-weight: 600;
+    }
+    &:hover {
+      color: var(--secondary);
+    }
+  }
+
+  &:hover .toc-rail-label,
+  &:focus-within .toc-rail-label {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.sidebar.left:hover .toc-rail .toc-rail-label {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 // Phones: the left sidebar is one row there. Give the site name and search the full
 // width, and drop the table of contents (it would push the post a screen down).
 @media all and ($mobile) {
@@ -709,8 +814,11 @@ article :not(pre) > code {
     & > .recent-notes {
       flex: 1 1 100%;
     }
-    & > .toc {
+    & > .toc,
+    & > .toc-rail {
       display: none;
     }
   }
 }
+
+article :is(h1, h2, h3, h4)[id] { scroll-margin-top: 1.5rem; }
