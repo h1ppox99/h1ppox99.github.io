@@ -86,8 +86,13 @@ let notes = 0
 for (const [src, rel] of toCopy) {
   const dest = path.join(CONTENT, rel)
   fs.mkdirSync(path.dirname(dest), { recursive: true })
-  fs.copyFileSync(src, dest)
-  if (rel.endsWith(".md")) notes++
+  if (rel.endsWith(".md")) {
+    // The Obsidian table-of-contents plugin block would render as an empty code block;
+    // the site draws its own table of contents.
+    const text = fs.readFileSync(src, "utf8").replace(/^```table-of-contents[ \t]*\r?\n```[ \t]*\r?\n?/gm, "")
+    fs.writeFileSync(dest, text)
+    notes++
+  } else fs.copyFileSync(src, dest)
 }
 
 // Clean up folders left empty by removals.

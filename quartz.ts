@@ -2,6 +2,7 @@ import { loadQuartzConfig, loadQuartzLayout } from "./quartz/plugins/loader/conf
 import { registerCondition } from "./quartz/plugins/loader/conditions"
 import { RecentNotes } from "@quartz-community/recent-notes"
 import type { QuartzComponent } from "@quartz-community/types"
+import { toText } from "hast-util-to-text"
 
 // Standalone mode (scripts/build-standalone.mjs): one post built on its own, with the
 // site's look, for hosting before the whole site is public. The post is the page's
@@ -27,7 +28,9 @@ const selectedWritingList = RecentNotes({
   title: "Selected Writing",
   limit: 4,
   showTags: false,
-  filter: (f) => isNote(f.slug ?? "") && f.frontmatter?.featured === true,
+  // Featured hub pages (e.g. cs312/index) are allowed here, unlike in isNote.
+  filter: (f) =>
+    (isNote(f.slug ?? "") || (f.slug ?? "").endsWith("/index")) && f.frontmatter?.featured === true,
 })
 const selectedWriting: QuartzComponent = (props) =>
   isHome(props.fileData.slug) ? selectedWritingList(props) : null
@@ -99,6 +102,9 @@ document.addEventListener("nav", () => {
     .map((a) => ({ a, h: document.getElementById(a.dataset.for), sub: !a.closest("li")?.classList.contains("depth-0") }))
     .filter((x) => x.h)
   if (!sidebar || !article || items.length < 2) return
+  // each subheading remembers its section, so long notes can fold the other sections away
+  let section = -1
+  items.forEach((x, i) => { if (!x.sub) section = i; x.section = x.sub ? section : i })
 
   const rail = document.createElement("nav")
   rail.className = "toc-rail"
@@ -127,19 +133,39 @@ document.addEventListener("nav", () => {
       x.y = frac(x.h.getBoundingClientRect().top + window.scrollY) * H
       x.tick.style.top = x.y + "px"
     }
+    // When every label fits, show them all. Otherwise (long notes) keep the section titles and
+    // only the subheadings of the section being read; the other sections unfold as you reach them.
+    const fits = (list) => list.reduce((h, x) => h + x.label.offsetHeight + 4, 0) <= H
+    items.forEach((x) => x.label.classList.remove("folded"))
+    let shown = items
+    if (!fits(items)) {
+      const cur = currentItem()
+      const open = cur ? cur.section : -1
+      shown = items.filter((x) => !x.sub || x.section === open)
+      if (!fits(shown)) shown = items.filter((x) => !x.sub)
+      openSection = open
+    } else openSection = null
+    for (const x of items) if (!shown.includes(x)) x.label.classList.add("folded")
     // labels sit at their tick, pushed down when they would overlap, then back up from the bottom
     let next = 0
-    for (const x of items) {
+    for (const x of shown) {
       x.ly = Math.max(x.y - 8, next)
       next = x.ly + x.label.offsetHeight + 4
     }
     let limit = H
-    for (const x of [...items].reverse()) {
+    for (const x of [...shown].reverse()) {
       x.ly = Math.max(Math.min(x.ly, limit - x.label.offsetHeight), 0)
       limit = x.ly - 4
       x.label.style.top = x.ly + "px"
     }
     update()
+  }
+  let openSection = null
+  const currentItem = () => {
+    const line = window.innerHeight / 3
+    let current = items[0]
+    for (const x of items) if (x.h.getBoundingClientRect().top <= line) current = x
+    return current
   }
   const update = () => {
     const H = rail.clientHeight
@@ -149,9 +175,9 @@ document.addEventListener("nav", () => {
     const b = Math.min(Math.max((window.scrollY + window.innerHeight - top) / len, 0), 1)
     win.style.top = a * H + "px"
     win.style.height = Math.max((b - a) * H, 6) + "px"
-    const line = window.innerHeight / 3
-    let current = items[0]
-    for (const x of items) if (x.h.getBoundingClientRect().top <= line) current = x
+    const current = currentItem()
+    // folded layout: unfold the new section once the reader moves into it
+    if (openSection !== null && current.section !== openSection) return layout()
     for (const x of items) {
       x.label.classList.toggle("current", x === current)
       x.tick.classList.toggle("current", x === current)
@@ -176,6 +202,139 @@ document.addEventListener("nav", () => {
 })
 `
 
+// Numbered citations: plain "[5]" or "[2, 6]" in the text become links to the matching
+// item of the post's "References" list (an <ol> right after that heading), with the
+// reference shown on hover. Citations that are already links (e.g. to arXiv) are left alone.
+const CitationLinks: QuartzComponent = () => null
+CitationLinks.afterDOMLoaded = `
+function linkCitations() {
+  const article = document.querySelector(".center article")
+  if (!article) return
+  const head = [...article.querySelectorAll("h1, h2, h3")].find((h) =>
+    /^(references|bibliography)$/i.test(h.textContent.trim()))
+  let list = head && head.nextElementSibling
+  while (list && list.tagName !== "OL" && !/^H[1-6]$/.test(list.tagName)) list = list.nextElementSibling
+  if (!list || list.tagName !== "OL") return
+  const items = [...list.children]
+  items.forEach((li, i) => { li.id = "ref-" + (i + 1) })
+  const SKIP = "a, code, pre, mjx-container, .katex, .sidenote-num, h1, h2, h3, h4"
+  const roots = [article, ...document.querySelectorAll(".sidenote")]
+  const re = /\\[(\\d+(?:\\s*,\\s*\\d+)*)\\]/g
+  const has = /\\[\\d+(?:\\s*,\\s*\\d+)*\\]/
+  for (const root of roots) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (list.contains(n) || n.parentElement.closest(SKIP) || !has.test(n.data))
+        ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+    })
+    const nodes = []
+    while (walker.nextNode()) nodes.push(walker.currentNode)
+    for (const node of nodes) {
+      const frag = document.createDocumentFragment()
+      let last = 0
+      node.data.replace(re, (m, nums, at) => {
+        const ns = nums.split(/\\s*,\\s*/).map(Number)
+        if (ns.some((n) => n < 1 || n > items.length)) return m
+        frag.append(node.data.slice(last, at), "[")
+        ns.forEach((n, k) => {
+          if (k) frag.append(", ")
+          const a = document.createElement("a")
+          a.href = "#ref-" + n
+          a.className = "cite"
+          a.textContent = String(n)
+          a.title = items[n - 1].textContent.replace(/\\s*↩\\d*/g, "").trim()
+          frag.append(a)
+        })
+        frag.append("]")
+        last = at + m.length
+        return m
+      })
+      if (last === 0) continue
+      frag.append(node.data.slice(last))
+      node.replaceWith(frag)
+    }
+  }
+  // Back-links, as for footnotes: one ↩ per citing place (↩², ↩³… after the first). Sidenotes
+  // are copies of footnotes, so only citations outside them are counted.
+  list.querySelectorAll(".cite-back").forEach((b) => b.remove())
+  const cites = [...article.querySelectorAll("a.cite")].filter((a) => !a.closest(".sidenote"))
+  items.forEach((li, i) => {
+    const n = i + 1
+    const mine = cites.filter((a) => a.getAttribute("href") === "#ref-" + n)
+    mine.forEach((a, k) => {
+      a.id = "cite-" + n + "-" + (k + 1)
+      const b = document.createElement("a")
+      b.href = "#" + a.id
+      b.className = "data-footnote-backref internal cite-back"
+      b.setAttribute("aria-label", "Back to citation " + (k + 1))
+      b.textContent = "↩"
+      if (k) { const s = document.createElement("sup"); s.textContent = String(k + 1); b.append(s) }
+      li.append(" ", b)
+    })
+  })
+}
+document.addEventListener("nav", () => {
+  linkCitations()
+  // sidenotes are rebuilt on resize: link the fresh copies too
+  const onResize = () => setTimeout(linkCitations, 50)
+  window.addEventListener("resize", onResize)
+  window.addCleanup(() => window.removeEventListener("resize", onResize))
+  // Handle citation and back-link clicks here instead of in the SPA router: its smooth scroll
+  // across the whole page is slow and easily interrupted, and its pushState never updates
+  // :target. Jump instantly and flash the destination so it is clear where you landed.
+  const flash = (el) => {
+    document.querySelectorAll(".cite-target").forEach((x) => x.classList.remove("cite-target"))
+    el.classList.add("cite-target")
+    setTimeout(() => el.classList.remove("cite-target"), 2500)
+  }
+  const onCite = (e) => {
+    const a = e.target.closest && e.target.closest("a.cite, a.cite-back")
+    if (!a || e.metaKey || e.ctrlKey) return
+    const href = a.getAttribute("href")
+    let dest = document.getElementById(href.slice(1))
+    if (!dest) return
+    // a citation inside a footnote is hidden when footnotes show as sidenotes: use the copy
+    if (dest.offsetParent === null) {
+      const ref = dest.getAttribute("href")
+      dest = [...document.querySelectorAll(".sidenote a.cite")].find(
+        (x) => x.getAttribute("href") === ref && x.offsetParent !== null) || dest
+    }
+    e.preventDefault()
+    e.stopPropagation()
+    dest.scrollIntoView({ behavior: "instant", block: "center" })
+    history.pushState({}, "", href)
+    flash(dest)
+  }
+  document.addEventListener("click", onCite, true)
+  window.addCleanup(() => document.removeEventListener("click", onCite, true))
+})
+`
+
+// Reading time counts the body only: the References section and the footnotes are left
+// out. The content-meta plugin times fileData.text (the whole page), so its component is
+// swapped, in every layout slot, for a wrapper that hands it the body text instead.
+function bodyText(tree: any): string {
+  const parts: string[] = []
+  let skipLevel = 0
+  const walk = (node: any) => {
+    if (node.type === "text") parts.push(node.value)
+    if (!node.children) return
+    for (const child of node.children) {
+      if (child.type === "element") {
+        if (child.properties?.dataFootnotes !== undefined || child.properties?.className?.includes?.("footnotes")) continue
+        const level = /^h([1-6])$/.exec(child.tagName)?.[1]
+        if (level) {
+          const text = toText(child).trim()
+          if (/^(references|bibliography)$/i.test(text)) { skipLevel = Number(level); continue }
+          if (skipLevel && Number(level) <= skipLevel) skipLevel = 0
+        }
+        if (skipLevel) continue
+      }
+      walk(child)
+    }
+  }
+  walk(tree)
+  return parts.join(" ")
+}
 const base = await loadQuartzLayout()
 const left = [...(base.defaults.left ?? [])]
 // index 0 is the title/search row
@@ -187,6 +346,28 @@ document.addEventListener("nav", () => {
   document.querySelectorAll(".page-title a").forEach((a) => a.setAttribute("href", "https://github.com/h1ppox99"))
 })
 `
-const right = [...(base.defaults.right ?? []), Sidenotes, TocRail, ...(STANDALONE ? [ProfileLink] : [])]
+const right = [...(base.defaults.right ?? []), Sidenotes, CitationLinks, TocRail, ...(STANDALONE ? [ProfileLink] : [])]
 
 export const layout = await loadQuartzLayout({ defaults: { left, right } })
+
+const wrappedMeta = new Map<QuartzComponent, QuartzComponent>()
+function withBodyText(inner: QuartzComponent): QuartzComponent {
+  if (!wrappedMeta.has(inner)) {
+    const outer: QuartzComponent = (props) =>
+      inner({ ...props, fileData: { ...props.fileData, text: props.tree ? bodyText(props.tree) : props.fileData.text } })
+    outer.css = inner.css
+    outer.beforeDOMLoaded = inner.beforeDOMLoaded
+    outer.afterDOMLoaded = inner.afterDOMLoaded
+    wrappedMeta.set(inner, outer)
+  }
+  return wrappedMeta.get(inner)!
+}
+for (const slots of [layout.defaults, ...Object.values(layout.byPageType ?? {})] as any[]) {
+  for (const key of Object.keys(slots ?? {})) {
+    const list = slots[key]
+    if (!Array.isArray(list)) continue
+    list.forEach((c: QuartzComponent, i: number) => {
+      if ((c as any)?.name === "ContentMetadata") list[i] = withBodyText(c)
+    })
+  }
+}

@@ -764,6 +764,10 @@ body.has-toc-rail .sidebar.left > .toc {
     }
   }
 
+  & .toc-rail-label.folded {
+    display: none;
+  }
+
   & .toc-rail-label {
     position: absolute;
     left: 0.9rem;
@@ -822,3 +826,44 @@ body.has-toc-rail .sidebar.left > .toc {
 }
 
 article :is(h1, h2, h3, h4)[id] { scroll-margin-top: 1.5rem; }
+
+// Figures, as on LessWrong: images and SVG embeds are centered, and the caption (the italic
+// line right after the image, in the same paragraph) sits centered below in smaller slate text.
+// Images on one line (side-by-side panels) stay side by side.
+article p:has(> img, > object, > a > img) {
+  text-align: center;
+
+  &:has(> em:last-child) > img {
+    margin-bottom: 0.15rem;
+  }
+
+  & > object[type="image/svg+xml"] {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: top;
+  }
+
+  & > em:last-child {
+    display: block;
+    max-width: 36rem;
+    margin: 0.35rem auto 0;
+    transform: none;
+    font-size: 0.87em;
+    line-height: 1.45;
+    color: #5c6f91;
+  }
+}
+
+// Citation targets: [n] jumps to li#ref-n. The reference list sits at the end of the page, so
+// the browser can rarely bring the entry to the top; a pale gold flash shows which one it is.
+article li[id^="ref-"] {
+  scroll-margin-top: 1.5rem;
+  border-radius: 4px;
+  transition: background-color 1.2s ease;
+  &.cite-target { background-color: rgba(201, 138, 16, 0.28); }
+}
+article a.cite {
+  border-radius: 3px;
+  transition: background-color 1.2s ease;
+  &.cite-target { background-color: rgba(201, 138, 16, 0.35); }
+}

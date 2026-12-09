@@ -18,6 +18,8 @@ import type { PageTreeTransforms, TreeTransform } from "../plugins/types"
 import { createIdScopes, scopeTranscludedIds, sliceWithFootnotes } from "./transcludeScope"
 import type { BuildCtx } from "../util/ctx"
 
+const DEV_BUILD_STAMP = Date.now().toString(36)
+
 interface RenderComponents {
   head: QuartzComponent
   header: QuartzComponent[]
@@ -60,6 +62,10 @@ export function pageResources(
   const cssFile = hashedNames?.["index.css"] ?? "index.css"
   const prescriptFile = hashedNames?.["prescript.js"] ?? "prescript.js"
   const postscriptFile = hashedNames?.["postscript.js"] ?? "postscript.js"
+  // The dev server (quartz build --serve) skips content hashing and sends no Cache-Control,
+  // so browsers may keep running an old postscript.js after a rebuild. Stamp unhashed names.
+  const bust = (file: string, url: string) =>
+    /-[0-9a-f]{6,}\.(css|js)$/.test(file) ? url : `${url}?v=${DEV_BUILD_STAMP}`
 
   const componentCssResources: CSSResource[] = []
   if (ctx?.componentCssMap) {
@@ -107,14 +113,14 @@ export function pageResources(
   const resources: StaticResources = {
     css: [
       {
-        content: joinSegments(baseDir, cssFile),
+        content: bust(cssFile, joinSegments(baseDir, cssFile)),
       },
       ...componentCssResources,
       ...resolvedCss,
     ],
     js: [
       {
-        src: joinSegments(baseDir, prescriptFile),
+        src: bust(prescriptFile, joinSegments(baseDir, prescriptFile)),
         loadTime: "beforeDOMReady",
         contentType: "external",
       },
@@ -130,7 +136,7 @@ export function pageResources(
   }
 
   resources.js.push({
-    src: joinSegments(baseDir, postscriptFile),
+    src: bust(postscriptFile, joinSegments(baseDir, postscriptFile)),
     loadTime: "afterDOMReady",
     moduleType: "module",
     contentType: "external",
