@@ -4,8 +4,8 @@ description: A standalone CUDA implementation of Ring Attention, optimized via M
 tags:
 type: note
 status: draft
-created: 2026-19-06
-date: 2026-19-06
+created: 2026-06-19
+date: 2026-06-19
 publish: true
 kind: post
 permalink: posts/ring-attention

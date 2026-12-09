@@ -28,8 +28,13 @@ export default config
 type ListFile = QuartzComponentProps["allFiles"][number]
 const fileDate = (f: ListFile) => {
   const fm = f.frontmatter as Record<string, unknown> | undefined
-  const d = fm?.date ?? fm?.created ?? (f as any).dates?.created
-  return d ? new Date(d as string).getTime() : 0
+  // an unreadable date (e.g. 2026-19-06, day and month swapped) sorts last instead of
+  // scrambling the list: NaN breaks every comparison in sort()
+  for (const d of [fm?.date, fm?.created, (f as any).dates?.created]) {
+    const t = d ? new Date(d as string).getTime() : NaN
+    if (!Number.isNaN(t)) return t
+  }
+  return 0
 }
 function sidebarList(
   title: string,
