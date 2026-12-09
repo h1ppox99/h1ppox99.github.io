@@ -1,16 +1,16 @@
 ---
 title: Deep Learning Alchemy
 publish: true
-featured: true
-description: "Lab notebooks from Stanford's CS 312: one question per campaign,
-  the sweeps that answer it, and what I took away."
+kind: notes
+subtitle: CS 312 · experiment notes
+description: "Experiment notes from Stanford's CS 312:."
 cssclasses:
   - cs312-hub
 ---
 
-*CS 312, Deep Learning Alchemy, Stanford, fall 2026.*
+*[CS 312, Deep Learning Alchemy, Stanford, fall 2026.](https://deep-learning-alchemy.github.io/)*
 
-Below are my experiment notes that I built during the class. The class covers 7 topics, each studied through simple questions and associated experiments:
+Below are my experiment notes that I built during the [class](https://deep-learning-alchemy.github.io/). The class covers 7 topics, each studied through simple questions and associated experiments:
 
 <ul class="cs312-topics">
 <li class="cs312-a1"><span class="cs312-num">1</span><a href="#1--basics-hyperparameter-tuning-and-scaling">Basics: Hyperparameter tuning and scaling</a></li>

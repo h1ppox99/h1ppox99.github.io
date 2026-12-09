@@ -266,7 +266,8 @@ lines.push(
   YAML.stringify({
     title: "Deep Learning Alchemy",
     publish: true,
-    featured: true,
+    kind: "notes",
+    subtitle: "CS 312 · experiment notes",
     description: "Lab notebooks from Stanford's CS 312: one question per campaign, the sweeps that answer it, and what I took away.",
     cssclasses: ["cs312-hub"],
   }).trim(),

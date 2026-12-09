@@ -1,7 +1,8 @@
 import { loadQuartzConfig, loadQuartzLayout } from "./quartz/plugins/loader/config-loader"
 import { registerCondition } from "./quartz/plugins/loader/conditions"
-import { RecentNotes } from "@quartz-community/recent-notes"
-import type { QuartzComponent } from "@quartz-community/types"
+import type { QuartzComponent, QuartzComponentProps } from "@quartz-community/types"
+import { h } from "preact"
+import { resolveRelative } from "./quartz/util/path"
 import { toText } from "hast-util-to-text"
 
 // Standalone mode (scripts/build-standalone.mjs): one post built on its own, with the
@@ -18,25 +19,56 @@ registerCondition("is-post", (props) => !isHome(props.fileData.slug))
 const config = await loadQuartzConfig(STANDALONE ? { baseUrl: STANDALONE } : undefined)
 export default config
 
-// Left sidebar, modeled on jzhao.xyz: title + search, then "Selected Writing"
-// (notes with `featured: true`), then "Recent Notes" (configured in quartz.config.yaml).
-// A second list with a filter function can't be expressed in YAML, so it's added here.
-const isNote = (slug: string) =>
-  slug !== "index" && !slug.startsWith("tags/") && !slug.endsWith("/index")
-
-const selectedWritingList = RecentNotes({
-  title: "Selected Writing",
-  limit: 4,
-  showTags: false,
-  // Featured hub pages (e.g. cs312/index) are allowed here, unlike in isNote.
-  filter: (f) =>
-    (isNote(f.slug ?? "") || (f.slug ?? "").endsWith("/index")) && f.frontmatter?.featured === true,
-})
-const selectedWriting: QuartzComponent = (props) =>
-  isHome(props.fileData.slug) ? selectedWritingList(props) : null
-selectedWriting.css = selectedWritingList.css
-selectedWriting.beforeDOMLoaded = selectedWritingList.beforeDOMLoaded
-selectedWriting.afterDOMLoaded = selectedWritingList.afterDOMLoaded
+// Left sidebar on the homepage, modeled on jzhao.xyz: title + search, then two lists.
+//   Writing: project posts (`kind: post` in the frontmatter), newest first.
+//   Notes:   learning resources shared as-is (`kind: notes`), A to Z, each with its
+//            `subtitle` (e.g. "CME 302 · condensed review") under the title.
+// A page without `kind` (CS 312 notebooks, tag pages…) is in neither list. Same markup as
+// the RecentNotes plugin, so the .recent-notes styles in custom.scss apply to both.
+type ListFile = QuartzComponentProps["allFiles"][number]
+const fileDate = (f: ListFile) => {
+  const fm = f.frontmatter as Record<string, unknown> | undefined
+  const d = fm?.date ?? fm?.created ?? (f as any).dates?.created
+  return d ? new Date(d as string).getTime() : 0
+}
+function sidebarList(
+  title: string,
+  kind: string,
+  sort: (a: ListFile, b: ListFile) => number,
+  withSubtitle: boolean,
+): QuartzComponent {
+  const List: QuartzComponent = (props) => {
+    if (!isHome(props.fileData.slug)) return null
+    const files = props.allFiles.filter((f) => f.frontmatter?.kind === kind).sort(sort)
+    if (files.length === 0) return null
+    return h("div", { class: "recent-notes sidebar-list" }, [
+      h("h3", null, title),
+      h(
+        "ul",
+        { class: "recent-ul" },
+        files.map((f) => {
+          const subtitle = withSubtitle ? (f.frontmatter as any)?.subtitle : undefined
+          return h("li", { class: "recent-li" },
+            h("div", { class: "section" },
+              h("div", { class: "desc" }, [
+                h("h3", null,
+                  h("a", { href: resolveRelative(props.fileData.slug!, f.slug!), class: "internal" },
+                    f.frontmatter?.title ?? f.slug)),
+                subtitle ? h("p", { class: "list-subtitle" }, subtitle) : null,
+              ])))
+        }),
+      ),
+    ])
+  }
+  return List
+}
+const writingList = sidebarList("Writing", "post", (a, b) => fileDate(b) - fileDate(a), false)
+const notesList = sidebarList(
+  "Notes",
+  "notes",
+  (a, b) => String(a.frontmatter?.title ?? "").localeCompare(String(b.frontmatter?.title ?? "")),
+  true,
+)
 
 // Sidenotes, as on LessWrong: on wide screens each footnote is repeated in the right
 // margin, next to the line that cites it. The footnotes at the bottom stay.
@@ -338,7 +370,7 @@ function bodyText(tree: any): string {
 const base = await loadQuartzLayout()
 const left = [...(base.defaults.left ?? [])]
 // index 0 is the title/search row
-left.splice(1, 0, selectedWriting)
+left.splice(1, 0, writingList, notesList)
 // In standalone mode there is no homepage: the site title points to the GitHub profile.
 const ProfileLink: QuartzComponent = () => null
 ProfileLink.afterDOMLoaded = `

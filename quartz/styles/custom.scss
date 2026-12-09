@@ -144,9 +144,9 @@ blockquote.callout,
   font-style: italic;
 }
 
-// Post intro: when a post opens with a paragraph that is all italic (context, PDF link),
-// set it apart with a slate rule on the left, like a quote block in Obsidian.
-body[data-slug^="posts/"] article .markdown-rendered > p:first-child:has(> em:only-child) {
+// Page intro: when a page opens with a paragraph that is all italic (context, PDF link,
+// course line), set it apart with a slate rule on the left, like a quote block in Obsidian.
+article .markdown-rendered > p:first-child:has(> em:only-child) {
   margin: 0 0 1.75rem;
   padding: 0.1rem 0 0.1rem 1rem;
   border-left: 2px solid #5c6f91;
@@ -242,7 +242,21 @@ body {
     padding-left: 0;
 
     & > li {
-      margin: 1rem 0;
+      margin: 0.6rem 0;
+
+      .section > .desc > h3 {
+        font-size: 0.95rem;
+        line-height: 1.35;
+      }
+
+      // Notes list: what the resource is, under its title
+      .section > .desc > p.list-subtitle {
+        margin: 0.1rem 0 0;
+        font-size: 0.8rem;
+        font-style: italic;
+        line-height: 1.3;
+        color: #5c6f91;
+      }
 
       .section > .desc > h3 > a {
         background-color: transparent;
@@ -447,6 +461,22 @@ body.animation-ready #quartz-body {
 @keyframes fade2 {
   0% { opacity: 0; }
   100% { opacity: 1; }
+}
+
+// Pixel-art portrait on the homepage: floats right of the welcome text, and sits centred
+// above it on phones. Transparent, so it works on any page colour; kept crisp when scaled.
+img.portrait {
+  float: right;
+  width: 9rem;
+  height: auto;
+  margin: 0 0 1rem 1.5rem;
+  image-rendering: pixelated;
+  @media all and (max-width: 600px) {
+    float: none;
+    display: block;
+    width: 7.5rem;
+    margin: 0 auto 1rem;
+  }
 }
 
 // Italic "Welcome!" on the homepage

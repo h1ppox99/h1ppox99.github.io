@@ -4,10 +4,10 @@ description: Exact cutting planes for two-stage linear programs whose downstream
 tags:
 type: note
 status: draft
-created: 2026-11-22
-date: 2026-11-22
+created: 2025-08-26
+date: 2025-08-26
 publish: true
-featured: true
+kind: post
 permalink: posts/black-box-two-stage-optimization
 ---
 
