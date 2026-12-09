@@ -1,0 +1,20 @@
+{
+  "$comment": "Which CS 312 campaign notes appear on the site. Read by scripts/sync-cs312.mjs; the vault is never modified. A note is published when its `assignment` is listed below AND its `state` is in `states`. `hero` picks the plot shown on a note's card on the hub (default: the note's first plot).",
+  "source": "Efforts/Courses/CS 312/Campaigns",
+  "assignments": [1, 2, 3, 4, 5, 6, 7],
+  "states": ["Done"],
+  "assignmentTitles": {
+    "1": "Basics: Hyperparameter tuning and scaling",
+    "2": "Optimization 1: Hyperparameter invariants",
+    "3": "Optimization 2: Loss landscapes",
+    "4": "Architecture 1: Stability across depth and time",
+    "5": "Architecture 2: Extending model capacity",
+    "6": "Generalization: Data-efficient algorithms",
+    "7": "Exotic: Reinforcement learning"
+  },
+  "hero": {
+    "Edge of stability": "a3-edge-of-stability_a_full_batch.png",
+    "Hessian during training": "a3-inside-the-hessian_a_curvature.png",
+    "Mode connectivity": "a3-mode-connectivity_interpolation 2.png"
+  }
+}

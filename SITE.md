@@ -26,3 +26,11 @@ The look is inspired by jzhao.xyz: cream paper, navy ink, rust accent, deep navy
 1. Create an empty GitHub repo named `h1ppox99.github.io`.
 2. `git remote add origin https://github.com/h1ppox99/h1ppox99.github.io.git && git push -u origin main`
 3. Repo Settings → Pages → Source: **GitHub Actions**.
+
+## CS 312 section (`/cs312`)
+Generated from the vault's campaign notes by `scripts/sync-cs312.mjs` (runs as part of `npm run sync`).
+The vault is only read: nothing there needs `publish: true`.
+- Which notes: `cs312/config.json` (`assignments` and `states`; `hero` picks a card's plot).
+- Hub intro text: `cs312/intro.md`. The hub itself (`content/cs312/index.md`) and every note in `content/cs312/` are regenerated on each sync, so don't edit them there.
+- On the copies only: `- [2]` lines become `[!takeaway]` callouts, links to notes not on the site become plain text, `#TODO` tags and empty template sections are removed, headings move down one level, and PNG plots become WebP (max 1600px wide) in `content/cs312/plots/`.
+- Styles: `quartz/styles/cs312.scss` (+ the `takeaway`/`campaign` colors in `custom.scss`). These two callouts exist only on the site, not in the vault's garden.css.

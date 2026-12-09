@@ -22,8 +22,8 @@
     "prebuild": "npm run install-plugins",
     "changeset": "changeset",
     "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
-    "sync": "node scripts/sync-vault.mjs",
-    "preview": "node scripts/sync-vault.mjs && npx quartz build --serve",
+    "sync": "node scripts/sync-vault.mjs && node scripts/sync-cs312.mjs",
+    "preview": "npm run sync && npx quartz build --serve",
     "standalone": "node scripts/build-standalone.mjs"
   },
   "engines": {
