@@ -1,5 +1,5 @@
 ---
-title: Optimizing a decision whose consequences you can only query
+title: Two-Stage Optimization with a Black-Box Second Stage
 description: Exact cutting planes for two-stage linear programs whose downstream cost is hidden, from my research internship at MIT.
 tags:
 type: note

@@ -13,7 +13,8 @@ permalink: posts/manifold-steering
 
 *PDF version: [Does Manifold Steering Require Manifold Fitting?](https://h1ppox99.github.io/Projects-reports/Does_Manifold_Steering_Require_Manifold_Fitting.pdf)*
 
-**TL;DR:** We reproduce the language-model experiments in [\[1\]](http://arxiv.org/abs/2605.05115) and test whether their results require nonlinear manifold fitting. First, we show that the reported isometry score is largely explained by the shared ordering of concept values imposed by the fitting method. Nevertheless, a stricter comparison of corresponding adjacent distances finds significant local alignment. Second, replacing the fitted splines with piecewise-linear paths between adjacent centroids reproduces the steering results, and removing the PCA projection does not reduce performance. Finally, we test whether the intervention generalizes when the concept value is separated from the output token using a multiple-choice task. The intervention only retains a moderate effect in this setting.
+> [!abstract] TL;DR
+> We reproduce the language-model experiments in [\[1\]](http://arxiv.org/abs/2605.05115) and test whether their results require nonlinear manifold fitting. First, we show that the reported isometry score is largely explained by the shared ordering of concept values imposed by the fitting method. Nevertheless, a stricter comparison of corresponding adjacent distances finds significant local alignment. Second, replacing the fitted splines with piecewise-linear paths between adjacent centroids reproduces the steering results, and removing the PCA projection does not reduce performance. Finally, we test whether the intervention generalizes when the concept value is separated from the output token using a multiple-choice task. The intervention only retains a moderate effect in this setting.
 
 ![[Attachments/paper_front.png|500]]
 
