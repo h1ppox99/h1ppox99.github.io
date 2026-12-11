@@ -1,6 +1,6 @@
 *[CS 312, Deep Learning Alchemy, Stanford, fall 2026.](https://deep-learning-alchemy.github.io/)*
 
-Below are my experiment notes that I built during the [class](https://deep-learning-alchemy.github.io/). The class covers 7 topics, each studied through simple questions and associated experiments:
+Below is a sample from my experiment notes that I built during the [class](https://deep-learning-alchemy.github.io/). The class covers 7 topics, each studied through simple questions and associated experiments:
 
 {{topics}}
 

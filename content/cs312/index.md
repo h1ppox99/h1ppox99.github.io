@@ -11,7 +11,7 @@ cssclasses:
 
 *[CS 312, Deep Learning Alchemy, Stanford, fall 2026.](https://deep-learning-alchemy.github.io/)*
 
-Below are my experiment notes that I built during the [class](https://deep-learning-alchemy.github.io/). The class covers 7 topics, each studied through simple questions and associated experiments:
+Below is a sample from my experiment notes that I built during the [class](https://deep-learning-alchemy.github.io/). The class covers 7 topics, each studied through simple questions and associated experiments:
 
 <ul class="cs312-topics">
 <li class="cs312-a1"><span class="cs312-num">1</span><a href="#1--basics-hyperparameter-tuning-and-scaling">Basics: Hyperparameter tuning and scaling</a></li>
