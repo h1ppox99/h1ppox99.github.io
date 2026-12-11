@@ -20,21 +20,19 @@ Related experiments:
 > - MoS (4 softmaxes), sigsoftmax, CPLM (copy pointer) with full and rank-$r$ vocabulary heads
 > - Loss and gain over plain softmax vs rank
 
-**Experiment key:** `readout-heads` and `a5-capacity-v1` (reused, full softmax head)
-
 ## Results
 
 ### Variants
 
-#### Predictions
+> [!prediction]- Prediction (written before the runs)
+> - **MoS**: increases the rank by a multiplicative factor in terms of number of softmaxes (provided a proper mixture is learned!)
+> → not much effect? depends on how balanced the mixture is?
+> - **Sigsoftmax**: adds a non-linearity
+> → literally no effect? the added-non-linearity is nearly impossible for the model to leverage (it does not give more degrees of freedom)
+> - **CPLM**: adds a copy pointer to the vocabulary head + sink/gating mechanism
+> → helps to form induction heads (e.g. copy pointer) and behaves like a mixture of probabilities 
+> → help around as much as the MoS (because induction heads exist in any case)
 
-- **MoS**: increases the rank by a multiplicative factor in terms of number of softmaxes (provided a proper mixture is learned!)
-→ not much effect? depends on how balanced the mixture is?
-- **Sigsoftmax**: adds a non-linearity
-→ literally no effect? the added-non-linearity is nearly impossible for the model to leverage (it does not give more degrees of freedom)
-- **CPLM**: adds a copy pointer to the vocabulary head + sink/gating mechanism
-→ helps to form induction heads (e.g. copy pointer) and behaves like a mixture of probabilities 
-→ help around as much as the MoS (because induction heads exist in any case)
 #### Plots
 
 ![[cs312/plots/readout-heads-rank.webp]]

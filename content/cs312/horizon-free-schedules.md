@@ -14,7 +14,11 @@ state: Done
 > [!question]
 > Horizon-free schedules could help when training horizon is unknown (as alternatives to the constant LR in wsd). How do they behave? How large is the regret compared to a tuned schedule for each budget?
 
-**Experiment key:** `a3-river-valley` (`HORIZON_FREE_RUNS`, `HORIZON_FREE_SWEEP_RUNS`, `BUDGET_TUNED_RUNS`, `BUDGET_TUNED_WARMUP_RUNS`, `HORIZON_FREE_COOLDOWN_RUNS`) 
+> [!abstract] Experiment design
+> - Inverse square root and SGDR (cosine with restarts) run once to the largest budget, read off at smaller budgets
+> - Sweep peak LR & warmup for inverse square root, cycle length & LR floor for SGDR
+> - Reference: linear schedule tuned at each budget
+> - Short linear cooldown to 0 added to both horizon-free schedules at each budget
 
 ## Results
 
@@ -38,7 +42,7 @@ state: Done
 
 - SGDR losses follow the schedule so performance is very dependent on what stage the LR is at the end of training: **performance band of size 0.2** + final loss varying by 0.1 or even 0.15 between different schedules...
 - Looks like the **band is tighter with less regular dips** and larger for more frequent dips: small unclear effect
-- Even lower enveloppe of the band underperforms the tuned schedules for each horizon
+- Lower envelope of the band underperforms the tuned schedules, except SGDR $T=3000$ at 153.6M where a cycle ends at the budget → matches the tuned schedule
 
 > [!takeaway]
 > Loss follows LR schedule so performance is very dependent on when training stops. In expectation loss at the end is higher compared to sqrt schedule (performance band of size 0.2).

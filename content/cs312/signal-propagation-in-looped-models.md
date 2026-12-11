@@ -2,8 +2,8 @@
 title: Signal propagation in looped models
 publish: true
 date: 2026-11-01
-description: How do activations, gradients and residual updates evolve per pass
-  compared to d8?
+description: Which boundary map between passes keeps signal propagating through
+  a looped model?
 assignment: 5
 state: Done
 ---
@@ -22,16 +22,13 @@ Related experiments:
 > - Boundary map $B(h) = \text{RMSNorm}(h) + \alpha a$: identity / norm / injection / both
 > - Own looping designs (1 block looped 6 times)
 
-**Experiment key:** `looping` and `a5-capacity-v1` (reused, d8)
-
 ## Results
 
 ### Signal propagation per pass
 
-#### Predictions
-
-- Looping causes to reuse similar parameters, hence the alignment is close to $1$? this does not make much sense. Norm of activations is expected to grow faster than for different parameters blocks. As a consequence norm of gradients across loops should drop faster compared to gradients in d8.
-- The relative update-size across layers should go down for looped architectures as activation norm grows ? Across loops, the relative update size size should go down also for the same reason.  
+> [!prediction]- Prediction (written before the runs)
+> - Looping causes to reuse similar parameters, hence the alignment is close to $1$? this does not make much sense. Norm of activations is expected to grow faster than for different parameters blocks. As a consequence norm of gradients across loops should drop faster compared to gradients in d8.
+> - The relative update-size across layers should go down for looped architectures as activation norm grows ? Across loops, the relative update size size should go down also for the same reason.  
 
 #### Plots
 
@@ -55,21 +52,20 @@ Related experiments:
 
 ### Boundary maps
 
-#### Predictions
-
-Four variants are tested:
-$$
-B(h) = \mathrm{RMSNorm}(h) + \alpha a
-$$
-with and without norm and with and without prelude injection.
-
-1. RMSNorm helps with relative update size → makes it larger
-2. Prelude injection helps with forgetting and adds more direct connections from prelude to the coda: kind of like UNet style?
-
-|                      | RMSNorm                                                                                       | No RMSNorm                                                                                                         |
-| -------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Prelude injection    | Breaks identity mapping but adds the prelude to recover some sort of signal propagation → ??? | Prelude injection adds residual connections directly from prelude to later loops. Skip connections kind of?        |
-| No prelude injection | **Catastrophic** → adding Norm inside residual stream causes vanishing gradients              | Baseline: identity mapping helps with signal propagation. At init, gradients are slightly lower when looping a lot |
+> [!prediction]- Prediction (written before the runs)
+> Four variants are tested:
+> $$
+> B(h) = \mathrm{RMSNorm}(h) + \alpha a
+> $$
+> with and without norm and with and without prelude injection.
+>
+> 1. RMSNorm helps with relative update size → makes it larger
+> 2. Prelude injection helps with forgetting and adds more direct connections from prelude to the coda: kind of like UNet style?
+>
+> |                      | RMSNorm                                                                                       | No RMSNorm                                                                                                         |
+> | -------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+> | Prelude injection    | Breaks identity mapping but adds the prelude to recover some sort of signal propagation → net effect unclear | Prelude injection adds residual connections directly from prelude to later loops. Skip connections kind of?        |
+> | No prelude injection | **Catastrophic** → adding Norm inside residual stream causes vanishing gradients              | Baseline: identity mapping helps with signal propagation. At init, gradients are slightly lower when looping a lot |
 
 #### Plots
 
@@ -93,9 +89,9 @@ with and without norm and with and without prelude injection.
 → reference is this [paper](https://arxiv.org/pdf/2502.05171v2)
 ### Other looping designs
 
-#### Predictions
+> [!prediction]- Prediction (written before the runs)
+> - Learning injection (with and without norm)
 
-- Learning injection (with and without norm)
 #### Plots
 
 ![[cs312/plots/looping-learned-injection.webp]]

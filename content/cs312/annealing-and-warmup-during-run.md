@@ -2,10 +2,8 @@
 title: Annealing and warmup during run
 publish: true
 date: 2026-10-13
-description: If the river valley landscape is accurate, then it should be
-  possible to anneal the learning rate and warmup it during the run without
-  affecting much the final loss. Is this the case? What is the influence of
-  decays and warmup on the final loss? based on its intensity, timing etc...
+description: What is the effect of annealing the learning rate during a run? How
+  does it affect the final loss?
 assignment: 3
 state: Done
 ---
@@ -13,13 +11,11 @@ state: Done
 ## Motivation and setup
 
 > [!question]
-> 
-> If the river valley landscape is accurate, then it should be possible to anneal the learning rate and warmup it during the run without affecting much the final loss. Is this the case? What is the influence of decays and warmup on the final loss? based on its intensity, timing etc...
+> - What is the effect of annealing the learning rate during a run? How does it affect the final loss?
+> - What parameters of the annealing schedule are important? 
 
 > [!abstract] Experiment design
 > - Run different LR dips during training, varying depth, duration, timing and asymmetry.
-
-**Experiment key:** `a3-river-valley` (`REWARM_RUNS`, `DIP_SWEEP_RUNS`; control = wsd0.2 run of `SCHEDULE_RUNS`)
 
 ## Results
 

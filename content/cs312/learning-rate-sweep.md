@@ -16,12 +16,10 @@ state: Done
 > [!abstract] Experiment design
 > Sweep learning rates : 5 values with 3x multiplier $(3e-4, 1e-3, 3e-3, 1e-2, 3e-2)$
 
-**Experiment key:** `lr-tuning-v1`
-**Wandb run:** `f7e6ltng`
-
-**Expected result:** Learning rate is a sensitive hyperparameter → *convex like shape*
-
-**Reasoning:** learning rate is know to be sensitive? no good explanation for now
+> [!prediction]- Prediction (written before the runs)
+> **Expected result:** Learning rate is a sensitive hyperparameter → *convex like shape*
+>
+> **Reasoning:** learning rate is know to be sensitive? no good explanation for now
 
 ## Results
 

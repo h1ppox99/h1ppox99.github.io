@@ -19,14 +19,13 @@ state: Done
 > 2. Gradients
 > 3. Norms
 
-**Experiment key:** none (baseline run `model-d8-lr0.003-tok614M-modal`)
-
-**Expected result:**
-- activation norms grow with depth
-- no idea for the rest
-
-**Reasoning:**
-- activation norms : new vectors are added to the residual stream layer after layer making the residual stream norm grow with depth
+> [!prediction]- Prediction (written before the runs)
+> **Expected result:**
+> - activation norms grow with depth
+> - no idea for the rest
+>
+> **Reasoning:**
+> - activation norms : new vectors are added to the residual stream layer after layer making the residual stream norm grow with depth
 
 ## Results
 

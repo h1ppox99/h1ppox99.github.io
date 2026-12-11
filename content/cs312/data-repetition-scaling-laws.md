@@ -2,8 +2,7 @@
 title: Data repetition scaling laws
 publish: true
 date: 2026-09-28
-description: How does data repetition affect scaling laws? What amount of
-  repetition starts hurting performance?
+description: How does data repetition affect scaling laws?
 assignment: 1
 state: Done
 ---
@@ -11,14 +10,12 @@ state: Done
 ## Motivation and setup
 
 > [!question]
-> 
-> How does data repetition affect scaling laws? What amount of repetition starts hurting performance?
+> - How does data repetition affect scaling laws? 
+> - What amount of repetition starts hurting performance?
 
 > [!abstract] Experiment design
-> - 614M total tokens : 4 epochs d4–d8, 16 epochs d4–d9 → 11 runs
-> - d6, 38.4M-token pool × 4 / 32 epochs → 2 runs
-
-**Experiment key:** `data-repetition-v1` and `data-repetition-d6-v1`, `scaling-laws-v1` (reused 1-epoch control)
+> - Fixed total token budget repeated over 4 and 16 epochs, across depths
+> - d6 with a small token pool repeated 4 / 32 times
 
 ## Results
 

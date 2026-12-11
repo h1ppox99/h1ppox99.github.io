@@ -17,23 +17,22 @@ Related experiments:
 - Different sources of noise
 
 > [!abstract] Experiment design
-> - **New runs :** 3 seeds for each of the following settings:
+> - 3 seeds for each of the following settings:
 > 	- Model size : d6 for 614M tokens (vs. current noise for d8)
 > 	- Training length : d6 for 1.23B tokens (vs. noise measured for d6)
 
-**Experiment key:** `capability-variation-v1`
-
-**Expected result:** 
-- for a fixed model, longer training leads to :
-	1. smaller irreducible noise (loss landscape is smoother, or just loss values are lower)
-	2. higher trajectory noise
-→ hard to predict
-- for a fixed training length, larger models leads to :
-	1. higher irreducible noise (loss landscape is rougher)
-	2. same trajectory noise (same hyperparameters configuration, same training length)
-→ higher noise
-
-**Reasoning:** following intuition from Noise levels vs. hyperparameters, irreducible noise level is due to loss landscape, dictated by model size and training length. Exploring same hyperparameters configuration so trajectory noise is expected to be similar? 
+> [!prediction]- Prediction (written before the runs)
+> **Expected result:** 
+> - for a fixed model, longer training leads to :
+> 	1. smaller irreducible noise (loss landscape is smoother, or just loss values are lower)
+> 	2. higher trajectory noise
+> → hard to predict
+> - for a fixed training length, larger models leads to :
+> 	1. higher irreducible noise (loss landscape is rougher)
+> 	2. same trajectory noise (same hyperparameters configuration, same training length)
+> → higher noise
+>
+> **Reasoning:** following intuition from Noise levels vs. hyperparameters, irreducible noise level is due to loss landscape, dictated by model size and training length. Exploring same hyperparameters configuration so trajectory noise is expected to be similar? 
 
 ## Results
 

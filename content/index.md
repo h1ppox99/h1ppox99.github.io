@@ -3,8 +3,6 @@ title: Home
 publish: true
 ---
 
-<img class="portrait" src="./assets/portrait.png" alt="Pixel-art portrait of Hippolyte" width="144" height="176">
-
 <p class="welcome">Welcome!</p>
 
 Hi, I'm Hippolyte. I am currently a student at Stanford in [ICME](https://icme.stanford.edu). I am mostly interested in AI safety and alignment. To this end I believe interpretability and a better understanding of generalization are two very important directions to pursue.

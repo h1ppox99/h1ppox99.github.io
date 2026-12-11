@@ -31,6 +31,7 @@ The look is inspired by jzhao.xyz: cream paper, navy ink, rust accent, deep navy
 Generated from the vault's campaign notes by `scripts/sync-cs312.mjs` (runs as part of `npm run sync`).
 The vault is only read: nothing there needs `publish: true`.
 - Which notes: `cs312/config.json` (`assignments` and `states`; `hero` picks a card's plot).
-- Hub intro text: `cs312/intro.md`. The hub itself (`content/cs312/index.md`) and every note in `content/cs312/` are regenerated on each sync, so don't edit them there.
-- On the copies only: `- [2]` lines become `[!takeaway]` callouts, links to notes not on the site become plain text, `#TODO` tags and empty template sections are removed, headings move down one level, and PNG plots become WebP (max 1600px wide) in `content/cs312/plots/`.
+- `runs` in the config is the run count on the hub, updated by hand: wandb project `CS 312` (A1–A5) + Modal volume `ckpts/a6` + `rl-alchemy/runs` (A7). 1,583 on 2026-12-09.
+- Hub intro text: `cs312/intro.md`. A short paragraph under an assignment heading: `sectionIntros` in the config. The hub itself (`content/cs312/index.md`) and every note in `content/cs312/` are regenerated on each sync, so don't edit them there.
+- On the copies only: `- [2]` lines become `[!takeaway]` callouts, links to notes not on the site become plain text, `#TODO` and `#claude-draft` tags and empty template sections are removed, predictions (`Predictions` sections, `**Predictions**:`, `**Expected result:**` / `**Reasoning:**`) are folded into a `[!prediction]-` callout, headings move down one level, PNG plots become WebP (max 1600px wide) and GIFs animated WebP (640px wide) in `content/cs312/plots/`.
 - Styles: `quartz/styles/cs312.scss` (+ the `takeaway`/`campaign` colors in `custom.scss`). These two callouts exist only on the site, not in the vault's garden.css.

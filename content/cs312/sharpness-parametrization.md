@@ -20,8 +20,6 @@ Related experiments:
 > - *Static*: rescale final head and norm by a factor 2 and observe the effect on sharpness
 > - *Dynamic*: change WD for final head and norm and observe the effect on sharpness
 
-**Experiment key:** `a3-inside-the-hessian` (stages `b-rescale`, `b-train`, `b-measure`)
-
 ## Results
 
 ### Plots

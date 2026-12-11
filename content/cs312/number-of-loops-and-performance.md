@@ -24,16 +24,13 @@ Related experiments:
 > - Checkpoint evals at other pass counts (no new runs)
 > - Early exit: token stops when its relative update falls below $\varepsilon$ (no new runs)
 
-**Experiment key:** `looping` and `a5-capacity-v1` (reused, $R = 1$)
-
 ## Results
 
 ### Sharing patterns
 
-#### Predictions
-
-- **Parameter counts**: looping enables to reduce nearly proportionally (expect for prelude/coda) the number of parameters while maintaining the same number of FLOPs per forward pass.
-- Performance is an increasing function of the number of parameters so we expect that the more we share, the worse the performance will be.
+> [!prediction]- Prediction (written before the runs)
+> - **Parameter counts**: looping enables to reduce nearly proportionally (expect for prelude/coda) the number of parameters while maintaining the same number of FLOPs per forward pass.
+> - Performance is an increasing function of the number of parameters so we expect that the more we share, the worse the performance will be.
 
 #### Plots
 
@@ -54,9 +51,8 @@ Related experiments:
 - Left panel: every sharing pattern is **best at its trained pass count**, loss rises on both sides
 - More passes hurt **more** when more is shared ($R = 6$ degrades fastest, $R = 2$ slowest) → no free compute at inference
 - d8 curves = same d8 checkpoint, no training: fewer blocks = middle blocks dropped, more = six middle blocks cycled again (black) or block 6 repeated (red)
-- Cycling d8's unique blocks degrades slowest of all, repeating its last block explodes ???
+- Cycling d8's unique blocks degrades slowest of all, repeating its last block explodes → not understood yet
 
-#claude-draft
 - Middle panel, identity loops: extra passes make the stream grow out of the coda's range → loss rises roughly linearly
 - **Norm + injection extrapolates flat**: fixed point → extra passes change nothing; fewer passes still hurt
 - Right panel: same for the one-block ladder, every $R$ best at its own trained count

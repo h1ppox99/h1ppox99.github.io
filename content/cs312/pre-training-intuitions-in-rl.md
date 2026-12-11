@@ -26,18 +26,11 @@ Related experiments:
 - [[cs312/mode-connectivity|Mode connectivity]]
 
 > [!abstract] Experiment design
-> - **Batch size and LR:** $B \in \{8, 32, 128\}$ episodes $\times$ $\eta \in \{10^{-5}, 3 \cdot 10^{-5}, 10^{-4}\}$, noise scale every 10 batches, compare at fixed env steps and fixed updates → *27 runs*
-> - **Is ηλ the right quantity:** $\eta \in \{10^{-5}, 3 \cdot 10^{-5}, 10^{-4}\} \times \lambda \in \{0, 0.01, 0.03, 0.1, 0.3\}$, track param norm → *45 runs*
-> - **Width and depth:** `fair()` (zero-init blocks, target KL 0.02), width $\in \{16, 64, 256, 1024, 2048\}$ at depth 1, depth $\in \{2, 4, 8\}$ at width 64, width 1024 with scaled value net, untuned depth 1 / 4 → *33 runs (12 GPU)*
-> - **LR schedules:** constant, linear, cosine, cosine + 5% warmup, WSD (20% decay) $\times$ peak $\eta \in \{3 \cdot 10^{-5}, 10^{-4}\}$ → *30 runs*
-> - **Weight averaging and basins:** EMA 0.9, 3 independent seeds, parent forked at 1M / 2.5M steps with 2 data seeds each, `interpolate` + uniform average of forks → *11 runs*
-
-**Experiment key:** 
-- `batch-lr`
-- `lr-wd`
-- `width-depth`
-- `schedules`
-- `averaging`
+> - **Batch size and LR:** sweep jointly BS and LR and compare at fixed env steps and fixed updates 
+> - **LR and weight decay:** sweep jointly LR and WD and track param norm 
+> - **Width and depth:** sweep width at depth 1 and depth at width 64 with `fair()` tuning
+> - **LR schedules:** compare LR schedules → constant, linear, cosine, cosine + 5% warmup, WSD (20% decay) with 3 LRs each
+> - **Weight averaging and basins:** perform EMA 0.9 for independent seeds and parent forked at 1M / 2.5M steps, `interpolate` + uniform average of forks 
 
 ## Results
 
@@ -78,7 +71,7 @@ Related experiments:
 > [!takeaway]
 > Training is in the noisy regime where LR scales **linearly** with BS. Intermediate BS=32 performs best.
 
-### Is ηλ the right quantity
+### Learning rate x Weight decay
 
 #### Plots
 
@@ -175,11 +168,13 @@ Related experiments:
 > [!takeaway]
 > Interpolation hurts a lot for different seeds as they fall in different basins. It does not help either when forking later in the run.
 
-## Notes
+## Additional notes
 
 - Why is 0.01/0.03 KL per batch (multiple optimizer steps) considered healthy?
 	- usual values for trust-regions in TRPO and PPO (trust-regions are needed for the surrogate objective to be valid)
 	- these values line up with clipping at 0.2 [^1] → healthy runs would have moderate clipping percentiles (20-40%) 
+
+![[cs312/plots/kl-clip.webp]]
 
 [^1]: **Second order approximation**: with $r = \log w = \log \frac{\pi_{\text{new}}}{\pi_{\text{old}}}$ on $\pi_{\text{old}}$'s samples, $\mathbb{E}[e^r] = 1$ → $\mathbb{E}[r] + \tfrac12 \mathbb{E}[r^2] \approx 0$ $$\mathrm{KL}(\pi_{\text{old}} \,\|\, \pi_{\text{new}}) = -\mathbb{E}[r] \approx \tfrac12 \mathbb{E}[r^2] \quad\Rightarrow\quad \mathrm{RMS}(r) \approx \sqrt{2\,\mathrm{KL}}$$
 	- KL $= 0.02$ → $\mathrm{RMS}(r) \approx 0.2$ → typical sample sits at the clip edge ($\log 1.2 = 0.18$, $\log 0.8 = -0.22$)
@@ -188,5 +183,3 @@ Related experiments:
 		- $\mathbb{E}[e^r] = e^{m + v/2} = 1$ → $v = 2\,\mathrm{KL}$ (exact for a Gaussian, same as the Taylor step)
 		- clip fraction $= P(r < \log 0.8) + P(r > \log 1.2) = \Phi\!\left(\frac{\log 0.8 + \mathrm{KL}}{\sqrt{2\,\mathrm{KL}}}\right) + 1 - \Phi\!\left(\frac{\log 1.2 + \mathrm{KL}}{\sqrt{2\,\mathrm{KL}}}\right)$
 		- → $15\%$ / $31\%$ / $41\%$ at KL $0.01$ / $0.02$ / $0.03$, $65\%$ at $0.1$ (grey curve)
-
-	- ![[cs312/plots/kl-clip.webp]]

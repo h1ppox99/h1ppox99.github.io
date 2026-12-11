@@ -16,11 +16,9 @@ state: Done
 Related experiments: Attention architecture ablations+variants, Vanilla RNNs, Depth stabilization for RNNs
 
 > [!abstract] Experiment design
-> - supplied P2(d) sweeps: 8 one-component variants of the modern RNN × 5 LRs (×0.25 to ×4 around 1e-3)
-> - probes (final ckpt, 32 val seqs, FP32): saturation, input/output DC fraction, knockout of each recurrent layer (output → its mean), per-position loss, stream token-DC (rank collapse)
-> - follow-up runs (5 = budget ×1.25): modern lr 2e-3 rerun (noise), no pre-norm on layer 1 only (lr 2e-3, 4e-3), centered position encoding (lr 2e-3), scaled recurrent output $x + s \odot h$ (lr 4e-3)
-
-**Experiment key:** `a4-rnn-ablations` (supplied `a4-rnn-*` sweeps) + `a4-rnn-ablations-followups` (`a4-rnn-no-prenorm-l1-*`, `a4-rnn-rope-centered-lr0.002`, `a4-rnn-scaled-output-lr0.004`, `a4-rnn-lr0.002-rep`)
+> - supplied sweeps: one-component variants of the modern RNN, each across LRs
+> - probes on final checkpoints: saturation, input/output DC fraction, knockout of each recurrent layer (output → its mean), per-position loss, stream token-DC (rank collapse)
+> - follow-up runs: modern rerun (noise), no pre-norm on layer 1 only, centered position encoding, scaled recurrent output $x + s \odot h$
 
 ## Results
 
@@ -39,7 +37,7 @@ Related experiments: Attention architecture ablations+variants, Vanilla RNNs, De
 |                        | Performance +/- | Across LRs?                           | Best LR? | Activation/Gradient diagnostic                                                                        |
 | ---------------------- | --------------- | ------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------- |
 | No depth residuals     | Worse (+0.06)   | Yes (more at high LR)                 | /2       | No big effect, optimization gap as gradients are cut                                                  |
-| No pre-norm            | Catastrophic    | No (ok low LR, divergence at ×4)      | Same     | Layers 1-2 linear (sat 0) → long memory (gain at $t \geq 40$); layers 3-4 latched at ×2               |
+| No pre-norm            | Catastrophic early, slightly better at the end | No (ok low LR, divergence at ×4)      | Same     | Layers 1-2 linear (sat 0) → long memory (gain at $t \geq 40$); layers 3-4 latched at ×2               |
 | Position encoding      | Worse (+0.05)   | Yes                                   | Same     | Layers 2-4 latched at every LR, already at step 100                                                   |
 | Final output norm      | Same            | No (better low LR, worse high LR)     | /2       | Stream grows with LR (more saturated but not latched)                                                 |
 | Post-norm              | Same            | No (collapse at large LRs)            | /2       | Layer 1 linear (reads raw embedding); ×2: all layers saturated at step 100, depth gradients $10^{-9}$ |
@@ -114,7 +112,7 @@ Related experiments: Attention architecture ablations+variants, Vanilla RNNs, De
 - same collapse as attention for larger LRs → large MLPs inputs + norm destroy the residual connection
 - issue is more $\tanh$ saturation than vanishing gradients
 
-![[cs312/plots/pasted-image-20261029110048.webp]]
+![[cs312/plots/a4-rnn-ablations-rnn-postnorm-branch-writes.webp]]
 
 > [!takeaway]
 > Post-norm works at moderate LR, then the residual connection is damaged by MLP inputs.

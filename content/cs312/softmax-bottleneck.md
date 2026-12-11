@@ -18,20 +18,18 @@ Related experiments:
 - [[cs312/fixing-the-softmax-bottleneck|Fixing the softmax bottleneck]]
 
 > [!abstract] Experiment design
-> - Low-rank head $W_r = A_r B_r$ on d8, $r \in \{32, 64, 128, 256\}$ + full head (reuse dense baseline)
+> - Low-rank head $W_r = A_r B_r$ on d8 across ranks, vs full head
 > - Gradient energy $E_r$ outside head subspace vs random-subspace reference $1 - \text{rank}(W_r)/4096$
-> - **New runs:** SpamLang (1 layer, 4 heads, 800 updates): vocab sweep at width 64, width sweep at vocab 4096 → *4-6 short runs*
-
-**Experiment key:** `spamlang` and `a5-capacity-v1` (reused, d8 probe)
+> - **New runs:** small 1-layer SpamLang model, sweep vocabulary size and width
 
 ## Results
 
 ### Gradient energy
 
-#### Predictions
+> [!prediction]- Prediction (written before the runs)
+> - Most of gradient energy is outside the head's column space because of the rank constraint
+> - This decreases as rank grows: at what speed?
 
-- Most of gradient energy is outside the head's column space because of the rank constraint
-- This decreases as rank grows: at what speed?
 #### Plots
 
 ![[cs312/plots/softmax-bottleneck-gradient-energy.webp]]
@@ -43,10 +41,10 @@ Related experiments:
 
 ### SpamLang
 
-#### Predictions
+> [!prediction]- Prediction (written before the runs)
+> - Smaller output head rank → worse performance on SpamLang
+> - Larger vocabulary → task becomes harder to learn (+confound of higher $\log(V)$ chance) → requires more steps (to see more draws?) + larger head rank
 
-- Smaller output head rank → worse performance on SpamLang
-- Larger vocabulary → task becomes harder to learn (+confound of higher $\log(V)$ chance) → requires more steps (to see more draws?) + larger head rank
 #### Plots
 
 ![[cs312/plots/spamlang-curves.webp]]

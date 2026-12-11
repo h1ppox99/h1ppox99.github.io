@@ -2,7 +2,7 @@
 title: Batch size sweep
 publish: true
 date: 2026-09-23
-description: How sensitive is the learning rate as an hyperparameter?
+description: How sensitive is the batch size as an hyperparameter?
 assignment: 1
 state: Done
 ---
@@ -10,17 +10,15 @@ state: Done
 ## Motivation and setup
 
 > [!question]
-> How sensitive is the learning rate as an hyperparameter?
+> How sensitive is the batch size as an hyperparameter?
 
 > [!abstract] Experiment design
-> Sweep warmup lengths : 5 values with 2x multiplier $(16, 32, 64, 128, 256)$
+> Sweep batch sizes : 5 values with 2x multiplier $(16, 32, 64, 128, 256)$
 
-**Experiment key:** `batch-size-tuning-v1`
-**Wandb run:** `kbaz29c7`
-
-**Expected result:** U-shaped curve. Batch size is a sensitive hyperparameter. 
-
-**Reasoning:** batch size directly controls the level of noise in the batch gradient updates. Larger batch size mean less noisy gradients and smaller batch size means more noisy gradients. An optimal batch size maintains a good balance between noise and signal in the gradient updates. Too small batch sizes will lead to unstable training at fixed LR, while too large batch sizes will lead to slow convergence as fewer steps are taken for the same compute.
+> [!prediction]- Prediction (written before the runs)
+> **Expected result:** U-shaped curve. Batch size is a sensitive hyperparameter. 
+>
+> **Reasoning:** batch size directly controls the level of noise in the batch gradient updates. Larger batch size mean less noisy gradients and smaller batch size means more noisy gradients. An optimal batch size maintains a good balance between noise and signal in the gradient updates. Too small batch sizes will lead to unstable training at fixed LR, while too large batch sizes will lead to slow convergence as fewer steps are taken for the same compute.
 
 **Question:** no idea what is worse between too small batch size or too large batch size. Since too low LR is worse, I guess too large batch size (which makes fixed LR to low) should be worse
 

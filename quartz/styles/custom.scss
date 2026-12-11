@@ -63,7 +63,7 @@ $callout-light: (
   "danger": #c8482b, "error": #c8482b, "bug": #c8482b,
   "example": #7a52a0, "quote": #9a8e76, "cite": #9a8e76,
   "definition": #1a7da4, "love": #d0508f, "formula": #284d78, "todo-claude": #d97757,
-  "takeaway": #c8482b, "campaign": #284d78, // site-only (CS 312 section), see cs312.scss
+  "takeaway": #c8482b, "campaign": #284d78, "prediction": #6b7a8f, // site-only (CS 312 section), see cs312.scss
 );
 $callout-dark: (
   "note": #8fb9de, "abstract": #8fb9de, "summary": #8fb9de, "tldr": #8fb9de,
@@ -75,7 +75,7 @@ $callout-dark: (
   "danger": #e0552f, "error": #e0552f, "bug": #e0552f,
   "example": #bea0e6, "quote": #7191b8, "cite": #7191b8,
   "definition": #4fb3d9, "love": #f08cbf, "formula": #8fb9de, "todo-claude": #e0552f,
-  "takeaway": #e0552f, "campaign": #8fb9de,
+  "takeaway": #e0552f, "campaign": #8fb9de, "prediction": #9aa8bb,
 );
 
 @each $name, $c in $callout-light {

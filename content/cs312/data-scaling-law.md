@@ -16,11 +16,10 @@ state: Done
 > - **Previous runs :** two d6 runs at $20 \times$ and $48 \times$ (from the fixed data amount scaling)
 > - **New runs :** run d6 with additional token counts $96/192 \times$  and plot scaling with respect to data size. 
 
-**Experiment key:** `data-scaling-d6-v1` and `chinchilla-scaling-v1`, `scaling-laws-v1` (reused d6 runs)
-
-**Expected result:** performance increases with more data (Chinchilla argues for a $D^{-0.5}$ scaling asymptote) 
-
-**Reasoning:** literature sources
+> [!prediction]- Prediction (written before the runs)
+> **Expected result:** performance increases with more data (Chinchilla argues for a $D^{-0.5}$ scaling asymptote) 
+>
+> **Reasoning:** literature sources
 
 ## Results
 

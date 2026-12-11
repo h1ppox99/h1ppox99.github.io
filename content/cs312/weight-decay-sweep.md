@@ -15,12 +15,11 @@ state: Done
 > [!abstract] Experiment design
 > Sweep weight decay values : 5 values with 2x multiplier $(0.025, 0.05, 0.1, 0.2, 0.4)$
  
-**Experiment key:** `weight-decay-tuning-v1`
-**Wandb run:** `7ws2t0l9`
 
-**Expected result:** drop of performance for larger weight decay, small variations just above noise for smaller weight decay. *WRONG*
-
-**Reasoning:** weight decay controls the amount of regularization applied to the model - but also interacts with the optimizer! I expect the performance to collapse for large weight decays like 0.4 as there will be too much regularization applied to the model and weights will be heavily pushed towards 0. I expect the performance not too vary much for smaller weight decays, I believe some models run without weight decay so this should not affect performance too much at this scale. Variations should be an order of magnitude smaller than the learning rate sweep.*WRONG*
+> [!prediction]- Prediction (written before the runs)
+> **Expected result:** drop of performance for larger weight decay, small variations just above noise for smaller weight decay. *WRONG*
+>
+> **Reasoning:** weight decay controls the amount of regularization applied to the model - but also interacts with the optimizer! I expect the performance to collapse for large weight decays like 0.4 as there will be too much regularization applied to the model and weights will be heavily pushed towards 0. I expect the performance not too vary much for smaller weight decays, I believe some models run without weight decay so this should not affect performance too much at this scale. Variations should be an order of magnitude smaller than the learning rate sweep.*WRONG*
 
 > [!warning] Warning
 > - Weight decay is applied with the learning rate as a multiplicative factor! Do not forget that.
@@ -63,10 +62,7 @@ Drift of weight/gradient/activation norms is very similar across model component
 > 2. Activations and projection matrices norms are **smaller**
 > 
 
-| Larger                                    | Smaller                                   |
-| ----------------------------------------- | ----------------------------------------- |
-| ![[cs312/plots/pasted-image-20260923215300.webp]] | ![[cs312/plots/pasted-image-20260927231230.webp]] |
-| ![[cs312/plots/pasted-image-20260927231422.webp]] | ![[cs312/plots/pasted-image-20260927231451.webp]] |
+![[cs312/plots/weight-decay-tuning-v1-rms-by-wd.webp]]
 
 ## Notes on weight decay
 

@@ -39,8 +39,6 @@ state: Done
 > [!abstract] Experiment design
 > - Compare sharpness across time and groups: plot max eigenvalue, trace, normalized sharpness (trace / max eigenvalue) across time and groups.
 
-**Experiment key:** `a3-inside-the-hessian` (stages `a`, `a-init`; supplied `adamw` checkpoints, no training)
-
 ## Results
 
 ### Plots
@@ -60,18 +58,17 @@ state: Done
 
 #### Sharpness across time and groups
 
-**Predictions**:
-1. Sharpness across time? → progressive sharpening? 
-2. Sharpness across groups? → sharpness should be related to the effective LR seen by each group? Look back at [[cs312/activation-and-gradient-norms|Activation and gradient norms]]. Pretty much the same for most groups, expect `mlp_pre_act` to be sharper, maybe q, k norms less sharper by not much?
+> [!prediction]- Prediction (written before the runs)
+> 1. Sharpness across time? → progressive sharpening? 
+> 2. Sharpness across groups? → sharpness should be related to the effective LR seen by each group? Look back at [[cs312/activation-and-gradient-norms|Activation and gradient norms]]. Pretty much the same for most groups, expect `mlp_pre_act` to be sharper, maybe q, k norms less sharper by not much?
 
 **Results**:
-1. No progressive sharpening, sharpness actually stable for most groups during training (between $1e-2$ and 1 for raw, between $1e-4$ and $1e-6$ for normalized). Exception? embedding decreases and head increases
+1. Full $\lambda_{\max}$ drops until ~100M tokens ($2000 \to 2$), then **slowly rises** ($\approx 6$ at 614M) → mild progressive sharpening, carried by the head. Per-group sharpness stable for most groups (between $1e-2$ and 1 for raw, between $1e-4$ and $1e-6$ for normalized). Exception? embedding decreases and head increases
 2. **Top eigenvalue?** First inside *embedding* and then inside *head* ! Clean transition between 4 and 10M tokens.
 
 **Intuition**:
 1. Head curvature is roughly : $J^{\top} (\text{diag}(p) - pp^{\top})J$ so *curvature naturally raises as the model learns to classify and $p$ becomes more peaked.* 
-2. Important!
-3. Embedding layer behavior: at beginning it is init using $\frac{1}{d}$ contrary to $\frac{1}{\sqrt{d}}$ scaling for other layers so its *initial values are much smaller*. But the final output is independent of the scale of the embedding layer (since initial contribution to residual stream is small because of init + RMSNorm in layer 0). Hence the same inverse scaling applies.
+2. Embedding layer behavior: at beginning it is init using $\frac{1}{d}$ contrary to $\frac{1}{\sqrt{d}}$ scaling for other layers so its *initial values are much smaller*. But the final output is independent of the scale of the embedding layer (since initial contribution to residual stream is small because of init + RMSNorm in layer 0). Hence the same inverse scaling applies.
    
 > [!important] Sharpness reparametrization
 > Sharpness is dependent of the parametrization of the model. *Scale invariant reparametrization*: if $L(\alpha w) = L(w)$, then we obtain that $\alpha \nabla L(\alpha w) = \nabla L(w)$ so $\nabla^2 L(\alpha w) = \frac{\nabla^2 L(w)}{\alpha^2}$. **Larger weights mean lower sharpness.**
@@ -81,7 +78,7 @@ state: Done
 > Sharpness is dependent of the parameter norms for scale invariant layers!
 
 > [!takeaway]
-> Sharpness is dominated by the embedding layer at start (small norms into a RMSNorm) and by the head after early training (growing entropy of output distribution)
+> Sharpness is dominated by the embedding layer at start (small norms into a RMSNorm) and by the head after early training (falling entropy of output distribution: $p$ more peaked)
 
 #### Hessian eigenspectrum during training
 

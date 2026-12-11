@@ -16,13 +16,11 @@ Related experiments:
 - [[cs312/moe-routing|MoE routing]]
 
 > [!abstract] Experiment design
-> - Own router variants with predictions, each vs a matched control from [[cs312/moe-routing|MoE routing]]
-> - Hinge balancing: $\lambda = 10^{-2}$ only on steps with load CV $> \tau = 0.5$
-> - Loss-free bias balancing (Wang et al. 2024): $b_e \leftarrow b_e + u\,(1 - c_e/\bar c)$, $u = 10^{-3}$, selection only
+> - Own router variants, each vs a matched control from [[cs312/moe-routing|MoE routing]]
+> - Hinge balancing: balancing loss only on steps where load is too imbalanced
+> - Loss-free bias balancing (Wang et al. 2024): $b_e \leftarrow b_e + u\,(1 - c_e/\bar c)$, used for selection only
 > - Sigmoid gate $2\sigma(s_e)\,E_e(x)$, alone and with loss-free bias
-> - Learned top-1 with a second model seed (43) → does the spike reproduce?
-
-**Experiment key:** `moe-routing`
+> - Learned top-1 with another model seed → does the spike reproduce?
 
 ## Results
 
@@ -34,7 +32,6 @@ Related experiments:
 
 ![[cs312/plots/moe-routing-pareto.webp]]
 
-#claude-draft
 - **Seed 43 reproduces the spike** → spike is a property of learned softmax routing, not a bad seed
 - *Hinge balancing*: penalty active only early in training → load CV sits just under $\tau$, loss among the best → a little balancing early is enough
 - *Loss-free bias*: near-perfect balance at **no loss cost** → balancing through selection only does not fight the LM loss
@@ -43,8 +40,6 @@ Related experiments:
 - All own variants within noise of each other, all beat learned top-1 → Pareto front = loss-free bias and small $\lambda$
 
 #### Takeaway
-
-#claude-draft
 
 > [!takeaway]
 > Router fixes mostly work by preventing late collapse / un-collapse, not by routing better. Balancing through the selection bias (loss-free) gets balance for free → best default.

@@ -13,12 +13,10 @@ state: Done
 > How does activation RMS and activation-gradient RMS evolve across depth?  
 
 > [!abstract] Experiment design
-> **No new runs** → probes of supplied default d8 checkpoints (5 LRs, $\times 0.25$ to $\times 4$ around 3e-3)
-> - init (seed 42), step 100, final; same 8 val sequences, FP32, eval mode
+> **No new runs** → probes of supplied default d8 checkpoints across LRs
+> - init, early and final checkpoints on the same validation sequences
 > - activation RMS and $\|\partial L/\partial x\|_{rms}$ at each sublayer input + final stream
 > - attention: first-token mass, self mass, mean lag per head vs query position, vs uniform causal
-
-**Experiment key:** `a4-transformer-depth` (supplied `a4-d8-lr*` checkpoints, no training)
 
 ## Results
 
@@ -32,9 +30,9 @@ state: Done
 
 #### Activation and gradient RMS
 
-**Prediction**:
-- activation RMS grows with depth: no post norm so elements added to residual stream make it grow, but not that much as they add positive and negative terms... → RMS grows but not mean? 
-- gradients evolve as the inverse of activation RMS across depth? → late layers have small gradients, early layers have large gradients?
+> [!prediction]- Prediction (written before the runs)
+> - activation RMS grows with depth: no post norm so elements added to residual stream make it grow, but not that much as they add positive and negative terms... → RMS grows but not mean? 
+> - gradients evolve as the inverse of activation RMS across depth? → late layers have small gradients, early layers have large gradients?
 
 **Observations**:
 
@@ -56,8 +54,8 @@ state: Done
 
 #### Attention patterns
 
-**Prediction**:
-- attention sinks on first token
+> [!prediction]- Prediction (written before the runs)
+> - attention sinks on first token
 
 **Observations**:
 

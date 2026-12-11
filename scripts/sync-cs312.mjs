@@ -50,9 +50,14 @@ const campaigns = fs
   })
   .filter((c) => c.fm.course === "CS 312" && c.fm.campaign)
 
+// `include` / `exclude` (note names) override the assignment + state rule for single notes.
 const isSelected = (c) =>
-  CFG.assignments.includes(Number(c.fm.assignment)) && CFG.states.includes(c.fm.state)
+  !(CFG.exclude ?? []).includes(c.name) &&
+  ((CFG.include ?? []).includes(c.name) ||
+    (CFG.assignments.includes(Number(c.fm.assignment)) && CFG.states.includes(c.fm.state)))
 const selected = campaigns.filter(isSelected)
+for (const n of [...(CFG.include ?? []), ...(CFG.exclude ?? [])])
+  if (!campaigns.some((c) => c.name === n)) console.warn(`! cs312: no campaign note named "${n}" (config include/exclude)`)
 const bySlugName = new Map(selected.map((c) => [c.name, c]))
 
 // Attachments are looked up by file name anywhere in the vault, like Obsidian does.
@@ -75,7 +80,7 @@ function plotName(ref) {
   const base = path.basename(ref)
   const ext = path.extname(base).toLowerCase()
   const stem = slugify(base.slice(0, -ext.length))
-  return ext === ".png" || ext === ".jpg" || ext === ".jpeg" ? `${stem}.webp` : `${stem}${ext}`
+  return [".png", ".jpg", ".jpeg", ".gif"].includes(ext) ? `${stem}.webp` : `${stem}${ext}`
 }
 
 function embedPlot(ref, note) {
@@ -130,7 +135,7 @@ function transform(c) {
       out.push(line)
       continue
     }
-    line = line.replace(/(^|\s)#TODO[\w-]*/g, "$1") // private reminders
+    line = line.replace(/(^|\s)#(?:TODO|claude-draft)[\w-]*/g, "$1") // private reminders and draft markers
     line = line.replace(/^(#{1,6}) +#{1,6} +/, "$1 ") // "#### ### Jitter"
     if (isHeading(line) && headingLevel(line) < 6) line = "#" + line // the page title is the h1
     line = rewriteLinks(line, c.name)
@@ -181,19 +186,83 @@ function transform(c) {
     lines = keep
   }
 
+  lines = foldPredictions(lines)
   const body = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n"
   return { body, takeaways }
 }
 
-// The first sentence-ish of the note's [!question] callout, as plain text.
-function questionOf(body) {
+// Predictions were written before the runs and are often wrong: on the site they sit in a
+// folded "prediction" callout so a reader skimming the page sees the results first.
+// Two vault formats: a "Predictions" heading (its whole section), and a bold label
+// ("**Expected result:**" / "**Reasoning:**" in assignment 1, "**Predictions**:" later),
+// up to the next other label or heading.
+const PREDICTION_TITLE = "> [!prediction]- Prediction (written before the runs)"
+const isPredictionHeading = (l) => /^#{1,6} +Predictions?\s*$/i.test(l)
+const isPredictionLabel = (l) => /^\s*\*\*(Expected results?|Reasoning|Predictions?)\s*:?\*\*/i.test(l)
+
+function quote(block) {
+  while (block.length && isBlank(block.at(-1))) block.pop()
+  return [PREDICTION_TITLE, ...block.map((l) => (isBlank(l) ? ">" : `> ${l}`)), ""]
+}
+
+function foldPredictions(lines) {
+  const out = []
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i]
+    if (isPredictionHeading(l)) {
+      const level = headingLevel(l)
+      const block = []
+      let j = i + 1
+      while (j < lines.length && !(isHeading(lines[j]) && headingLevel(lines[j]) <= level)) block.push(lines[j++])
+      while (block.length && isBlank(block[0])) block.shift()
+      if (block.length) out.push(...quote(block))
+      i = j - 1
+      continue
+    }
+    if (isPredictionLabel(l)) {
+      const block = [l]
+      let j = i + 1
+      // stop at a heading, a callout, or a bold label that is not a prediction label
+      while (
+        j < lines.length &&
+        !isHeading(lines[j]) &&
+        !/^\s*> \[!/.test(lines[j]) &&
+        !(isBareLabelStart(lines[j]) && !isPredictionLabel(lines[j]))
+      )
+        block.push(lines[j++])
+      // a bare "**Predictions**:" line repeats the callout title
+      if (/^\s*\*\*Predictions?\s*:?\*\*\s*:?\s*$/i.test(block[0])) block.shift()
+      while (block.length && isBlank(block[0])) block.shift()
+      out.push(...quote(block))
+      i = j - 1
+      continue
+    }
+    out.push(l)
+  }
+  return out
+}
+const isBareLabelStart = (l) => /^\s*\*\*[^*]+\*\*\s*:/.test(l) || /^\s*\*\*[^*]+:\*\*/.test(l)
+
+// The lines (bullets) of the note's [!question] callout, as plain text.
+function questionsOf(body) {
   const m = body.match(/> \[!question\][^\n]*\n((?:>.*\n?)+)/)
-  if (!m) return ""
-  const text = m[1]
+  if (!m) return []
+  return m[1]
     .split("\n")
     .map((l) => l.replace(/^>\s?/, "").replace(/^\s*[-*]\s+/, "").trim())
-    .filter(Boolean)[0]
-  return text ?? ""
+    .filter(Boolean)
+}
+
+// A card shows one question, one takeaway and one plot. By default: the first question
+// bullet, the first takeaway and the first plot. `cards` in config.json overrides any of
+// them per campaign: a number picks the n-th one (1-based), a string is used as is.
+function pick(list, choice) {
+  if (typeof choice === "string") return choice
+  if (typeof choice === "number") {
+    if (!list[choice - 1]) console.warn(`! cs312: card pick ${choice} out of range (${list.length} available)`)
+    return list[choice - 1] ?? list[0] ?? ""
+  }
+  return list[0] ?? ""
 }
 
 function firstPlot(body) {
@@ -226,7 +295,9 @@ for (const c of selected) {
   const t = transform(c)
   const body = t.body
   const takeaways = t.takeaways.length ? t.takeaways : conclusionsOf(body)
-  const question = questionOf(c.body)
+  const card = CFG.cards?.[c.name] ?? {}
+  const question = pick(questionsOf(c.body), card.question)
+  const takeaway = pick(takeaways, card.takeaway)
   const fm = {
     title: c.name,
     publish: true,
@@ -237,9 +308,9 @@ for (const c of selected) {
   }
   fs.writeFileSync(path.join(OUT, `${c.slug}.md`), `---\n${YAML.stringify(fm)}---\n\n${body}`)
 
-  const heroRef = CFG.hero?.[c.name] ?? firstPlot(c.body)
+  const heroRef = card.plot ?? CFG.hero?.[c.name] ?? firstPlot(c.body)
   const hero = heroRef ? embedPlot(heroRef, c.name) : ""
-  cards.push({ c, question, takeaways, hero })
+  cards.push({ c, question, takeaway, hero })
 }
 
 // ── The hub page ────────────────────────────────────────────────────────────
@@ -275,7 +346,7 @@ lines.push(
   "",
   INTRO.replace("{{topics}}", topics),
   "",
-  `<p class="cs312-stats"><span><b>${Object.keys(CFG.assignmentTitles).length}</b> assignments</span><span><b>${total}</b> campaigns</span><span><b>${selected.length}</b> published so far</span></p>`,
+  `<p class="cs312-stats"><span><b>${CFG.runs.toLocaleString("en-US")}</b> runs</span><span><b>${total}</b> campaigns</span><span><b>${selected.length}</b> published so far</span></p>`,
   "",
 )
 
@@ -283,16 +354,18 @@ for (const [num, title] of Object.entries(CFG.assignmentTitles)) {
   const here = cards.filter((x) => Number(x.c.fm.assignment) === Number(num))
   const count = countOf(num)
   if (!here.length) continue
-  lines.push(`## ${sectionTitle(num, title)}`, "", `<div class="cs312-grid cs312-a${num}">`, "")
-  for (const { c, question, takeaways, hero } of here.sort((a, b) => String(a.c.fm.started).localeCompare(String(b.c.fm.started)))) {
+  lines.push(`## ${sectionTitle(num, title)}`, "")
+  if (CFG.sectionIntros?.[num]) lines.push(`<p class="cs312-section-intro">${CFG.sectionIntros[num]}</p>`, "")
+  lines.push(`<div class="cs312-grid cs312-a${num}">`, "")
+  for (const { c, question, takeaway, hero } of here.sort((a, b) => String(a.c.fm.started).localeCompare(String(b.c.fm.started)))) {
     lines.push(`> [!campaign] [[cs312/${c.slug}|${c.name}]]`)
     if (hero) lines.push(`> ${hero}`, ">")
     if (question) lines.push(`> *${question}*`, ">")
-    if (takeaways[0]) lines.push(`> **Takeaway.** ${takeaways[0]}`)
+    if (takeaway) lines.push(`> **Takeaway.** ${takeaway}`)
     lines.push("")
   }
   lines.push("</div>", "")
-  if (count > here.length) lines.push(`<p class="cs312-more">${count - here.length} more campaign(s) from this assignment are still being written up.</p>`, "")
+  if (count > here.length) lines.push(`<p class="cs312-more">${count - here.length} more campaign(s) from this assignment still remain to be published.</p>`, "")
 }
 
 const upcoming = Object.entries(CFG.assignmentTitles).filter(([num]) => !hasCards(num))
@@ -308,12 +381,43 @@ fs.writeFileSync(path.join(OUT, "index.md"), lines.join("\n"))
 
 // ── Plots: convert PNG/JPEG to WebP, copy the rest, delete unused ones ──────
 
+// Plots saved with an opaque white background (older report figures, screenshots) would
+// sit as white boxes on the paper color: near-white pixels become transparent, with a soft
+// ramp so anti-aliased edges stay smooth. Only when the corners are opaque white, so the
+// clean transparent plots are left alone.
+const WHITE_FULL = 250 // min channel at or above this → fully transparent
+const WHITE_RAMP = 228 // between this and WHITE_FULL → partly transparent
+const whitened = []
+const GIF_WIDTH = 640
+async function toWebp(src, dest) {
+  if (src.toLowerCase().endsWith(".gif")) {
+    // GIF renders are 2–10 MB each: animated WebP at display size is ~10× smaller
+    await sharp(src, { animated: true }).resize({ width: GIF_WIDTH, withoutEnlargement: true }).webp({ quality: 70, effort: 5 }).toFile(dest)
+    return
+  }
+  const resized = await sharp(src).resize({ width: MAX_WIDTH, withoutEnlargement: true }).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+  const { data, info } = resized
+  const { width: W, height: H } = info
+  const at = (x, y) => (y * W + x) * 4
+  const isWhite = (i) => data[i + 3] > 250 && Math.min(data[i], data[i + 1], data[i + 2]) > 240
+  const corners = [at(1, 1), at(W - 2, 1), at(1, H - 2), at(W - 2, H - 2)]
+  if (corners.filter(isWhite).length >= 3) {
+    for (let i = 0; i < data.length; i += 4) {
+      const m = Math.min(data[i], data[i + 1], data[i + 2])
+      if (m >= WHITE_FULL) data[i + 3] = 0
+      else if (m > WHITE_RAMP) data[i + 3] = Math.round((data[i + 3] * (WHITE_FULL - m)) / (WHITE_FULL - WHITE_RAMP))
+    }
+    whitened.push(path.basename(dest))
+  }
+  await sharp(data, { raw: info }).webp({ quality: 82, alphaQuality: 90 }).toFile(dest)
+}
+
 let converted = 0
 for (const [out, src] of plotsWanted) {
   const dest = path.join(PLOTS, out)
   if (fs.existsSync(dest) && fs.statSync(dest).mtimeMs >= fs.statSync(src).mtimeMs) continue
   if (out.endsWith(".webp")) {
-    await sharp(src).resize({ width: MAX_WIDTH, withoutEnlargement: true }).webp({ quality: 82 }).toFile(dest)
+    await toWebp(src, dest)
   } else {
     fs.copyFileSync(src, dest)
   }
@@ -324,4 +428,5 @@ for (const f of fs.readdirSync(PLOTS)) if (!plotsWanted.has(f)) fs.rmSync(path.j
 console.log(
   `✓ cs312: ${selected.length} of ${total} campaign(s), ${plotsWanted.size} plot(s) (${converted} converted)`,
 )
+if (whitened.length) console.log(`  white background made transparent: ${whitened.join(", ")}`)
 for (const m of missing) console.warn(`! cs312: missing plot ${m}`)

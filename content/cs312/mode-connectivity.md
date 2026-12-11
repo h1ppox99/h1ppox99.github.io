@@ -2,9 +2,7 @@
 title: Mode connectivity
 publish: true
 date: 2026-10-09
-description: What are the different basins and minima of the loss landscape? How
-  are they connected? What causes training runs to fall into the same or
-  different basins?
+description: What causes training runs to fall into the same or different basins?
 assignment: 3
 state: Done
 ---
@@ -12,9 +10,14 @@ state: Done
 ## Motivation and setup
 
 > [!question]
-> What are the different basins and minima of the loss landscape? How are they connected? What causes training runs to fall into the same or different basins?
+> - What are the different basins and minima of the loss landscape? 
+> - How are they connected? 
+> - What causes training runs to fall into the same or different basins?
 
-**Experiment key:** `a3-mode-connectivity` (stages `prefix`, `branches`, `measure`, `interpolate`)
+> [!abstract] Experiment design
+> - Shared prefix of $x$ updates at constant LR, then fork into 2 branches with different data orders for $y$ more updates, over an $(x, y)$ grid
+> - Measure loss barrier along the linear interpolation between branches, the averaged model and the prediction ensemble
+> - Finer interpolation curves for a few representative cells
 
 ## Results
 

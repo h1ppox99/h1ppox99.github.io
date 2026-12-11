@@ -10,18 +10,15 @@ state: Done
 ## Motivation and setup
 
 > [!question]
-> What hyperparameters influence results of mode connectivity? 
+> - What hyperparameters influence results of mode connectivity? 
 
 Related experiments:
 - [[cs312/mode-connectivity|Mode connectivity]]
 
 > [!abstract] Experiment design
-> 
-> - Reproduce mode connectivity with different LR ($\times 1/3, 3$) for specific points of the grid: $(0, 500), (50, 250), (100, 500), (1000, 500), (1000, 25), (250, 50)$
-> - Reproduce mode connectivity with different batch size ($\times 1/4, 4$) for same points of the reduced grid
-> - Explore learning rate schedulers for fixed $x=50, y=500$ and varying number of steps in wsd schedule ($25, 50, 100, 200$). 
-
-**Experiment key:** `a3-mode-connectivity` (`--lr-mult 1/3`, `--lr-mult 3`, `--batch-mult 1/4`, `--batch-mult 4`, stages `cooldown-keep`, `cooldown`, `cooldown-measure`)
+> - Reproduce mode connectivity with LR $\times 1/3$ and $\times 3$ on a subset of the grid
+> - Same with batch size $\times 1/4$ and $\times 4$
+> - Vary the number of WSD decay steps at a fixed fork point
 
 ## Results
 
@@ -60,4 +57,4 @@ Related experiments:
 #### Cooldown
 
 > [!takeaway]
-> Cooldown reduces improvement from averaging → the more important knob is the LR at the end which decides whether there is bouncing or not. It has no effect on divergent runs.
+> Cooldown reduces improvement from averaging → the more important knob is the LR at the end which decides whether there is bouncing or not. For divergent runs it **raises** the barrier ($0.14 \to 0.20$).

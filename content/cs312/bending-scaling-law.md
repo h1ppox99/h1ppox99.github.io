@@ -20,11 +20,10 @@ Related experiments:
 > - **New runs** : fix the data amount at $20 \times$ the number of parameters (non-embedding) like it the case for the baseline d8 model. Run from d4 to d9, with held out prediction before hand for d9
 > - **New runs :** after initial runs, we suspect runs for smaller depths are undertrained because of too-high batch size so we adjust the batch size to make the number of steps roughly equal across runs. See batch size for each depth on plot legend.
 
-**Experiment key:** `chinchilla-scaling-v1` and `steps-matched-scaling-v1`
-
-**Expected result:** scaling trend will be steeper when scaling data together with model size
-
-**Reasoning:** less performance on smaller depths and more on larger ones → steeper scaling law
+> [!prediction]- Prediction (written before the runs)
+> **Expected result:** scaling trend will be steeper when scaling data together with model size
+>
+> **Reasoning:** less performance on smaller depths and more on larger ones → steeper scaling law
 
 ## Results
 

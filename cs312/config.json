@@ -1,8 +1,33 @@
 {
-  "$comment": "Which CS 312 campaign notes appear on the site. Read by scripts/sync-cs312.mjs; the vault is never modified. A note is published when its `assignment` is listed below AND its `state` is in `states`. `hero` picks the plot shown on a note's card on the hub (default: the note's first plot).",
+  "$comment": "Which CS 312 campaign notes appear on the site. Read by scripts/sync-cs312.mjs; the vault is never modified. A note is published when its `assignment` is listed below AND its `state` is in `states`, or when its name is in `include`; names in `exclude` are never published. `hero` picks the plot shown on a note's card on the hub (default: the note's first plot). `cards` sets what a campaign's card on the hub shows: `question` and `takeaway` are a number (the n-th question bullet / takeaway of the note, from 1) or your own text, `plot` is an attachment file name. Missing fields keep the default (the first one).",
   "source": "Efforts/Courses/CS 312/Campaigns",
-  "assignments": [1, 2, 3, 4, 5, 6, 7],
-  "states": ["Done"],
+  "assignments": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "states": [
+    "Done"
+  ],
+  "include": [
+    "Influence of hyperparameters on activation and gradient norms",
+    "Regularization with limited data",
+    "Fine-tuning with limited data",
+    "Architecture with limited data",
+    "SGD, Adam and RMSProp in NQM",
+    "Influence of noise scale & curvature in NQM",
+    "Momentum and batch size in NQM"
+  ],
+  "exclude": [
+    "Adam hyperparams + batch size cross-sweep",
+    "WSD scaling law",
+    "Training in and out of top subspace",
+    "Gradient clipping"
+  ],
   "assignmentTitles": {
     "1": "Basics: Hyperparameter tuning and scaling",
     "2": "Optimization 1: Hyperparameter invariants",
@@ -16,5 +41,28 @@
     "Edge of stability": "a3-edge-of-stability_a_full_batch.png",
     "Hessian during training": "a3-inside-the-hessian_a_curvature.png",
     "Mode connectivity": "a3-mode-connectivity_interpolation 2.png"
+  },
+  "cards": {
+    "Depth vs width": {
+      "takeaway": 2
+    },
+    "Hessian during training": {
+      "takeaway": 2
+    },
+    "Horizon-free schedules": {
+      "takeaway": 3
+    },
+    "Mode connectivity": {
+      "question": 3
+    },
+    "Signal propagation in looped models": {
+      "question": "Which boundary map between passes keeps signal propagating through a looped model?",
+      "takeaway": 3,
+      "plot": "looping_boundary.png"
+    }
+  },
+  "runs": 1583,
+  "sectionIntros": {
+    "7": "Assignment 7 leaves language models for reinforcement learning. A small MLP policy controls MuJoCo's Humanoid and is trained with policy gradients."
   }
 }

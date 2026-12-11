@@ -15,12 +15,10 @@ state: Done
 > [!abstract] Experiment design
 > Sweep warmup lengths : 5 values with 3 x multiplier $(1e-3, 3e-2, 1e-2, 0.03, 0.1)$
 
-**Experiment key:** `warmup-tuning-v1`
-**Wandb run:** `pajuky83`
-
-**Expected result:** sharp degradation for shorter warmups and less sharp degradation for longer warmups. Degradation for longer warmups one order of magnitude less than for LR comparisons.
-
-**Reasoning:** warmup affects learning rate, which is sensitive. But only affects LR for a portion of the run, so effect is partial. Shorter warmups really mess up initialization and may cause some instabilities in early stage of training, which is recovered after some time
+> [!prediction]- Prediction (written before the runs)
+> **Expected result:** sharp degradation for shorter warmups and less sharp degradation for longer warmups. Degradation for longer warmups one order of magnitude less than for LR comparisons.
+>
+> **Reasoning:** warmup affects learning rate, which is sensitive. But only affects LR for a portion of the run, so effect is partial. Shorter warmups really mess up initialization and may cause some instabilities in early stage of training, which is recovered after some time
 
 ## Results
 
@@ -42,7 +40,7 @@ Seems to be the case on most plots extracted from wandb. We see that for very sm
 
 For longer warmups, the model stays longer in large gradient regions as the model is still ramping up. 
 
-![[cs312/plots/pasted-image-20260923171117.webp]]
+![[cs312/plots/warmup-tuning-v1-kproj-grad-rms.webp]]
 
 2. Expected : once the warmup is assumed to be "good", then the only change the warmup is doing is messing up the learning rate for a small portion of the run. The effect is within noise level as expected.
 3. The warmup portion has a significant influence on the loss gained during the warmup stage, but then downstream performance acts "agnostic" of this first portion of the run. This is consistent with the idea that warmup is necessary for the model to act at the right pace at the beginning to collect useful signal, otherwise the first iterations are kind of wasted and the **model is behind in terms of learning**. This is clearly seen as the kink of the curve happens for all curves but with some delay. Worse loss curves can be superposed on the best ones by shifting them to the left.

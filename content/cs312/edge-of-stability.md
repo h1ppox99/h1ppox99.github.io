@@ -2,9 +2,7 @@
 title: Edge of stability
 publish: true
 date: 2026-10-13
-description: Do we observe edge of stability phenomena in our runs? How does it
-  depend on the full-batch vs. mini-batch setting? How does it depend on
-  hyperparameters?
+description: Do we observe edge of stability phenomena in our runs?
 assignment: 3
 state: Done
 ---
@@ -12,8 +10,9 @@ state: Done
 ## Motivation and setup
 
 > [!question]
-> 
-> Do we observe edge of stability phenomena in our runs? How does it depend on the full-batch vs. mini-batch setting? How does it depend on hyperparameters?
+> - Do we observe edge of stability phenomena in our runs? 
+> - How does it depend on the full-batch vs. mini-batch setting? 
+> - How does it depend on hyperparameters?
 
 **Related knowledge**:
 
@@ -35,20 +34,10 @@ state: Done
 > 	5. Stable iff both roots have $|z| < 1$. Product of roots is $\beta_1 < 1$, so a root exits through $z = -1$ (sign flip every step): $\eta\lambda = \frac{2(1 + \beta_1)}{1 - \beta_1}$ ($= 38$ at $\beta_1 = 0.9$)
 
 > [!abstract] Experiment design
-> - *(a) Full batch GD*: 32 seqs, $\eta = 0.01$ constant, 1500 updates, $16\times$ embedding init, no weight decay / grad clip, $\lambda_{\max}$ every 25 updates
-> 	- LR $\times 0.5$ / $\times 2$ at update 750
-> - *(b) Mini batch AdamW*: B=64, lr 3e-3 constant after 93-update warmup, 197M tokens (3000 updates), $\lambda^{\text{pre}}_{\max}$ on 64 held-out seqs
-> - *(c) One-factor sweeps* around center B=256, lr 3e-3, $\beta_1$ 0.9, $\beta_2$ 0.95, 93-update warmup, 197M tokens:
-> 	- B $\in \{16, 32, 64, 128, 256\}$
-> 	- lr $\in \{1e{-3}, 3e{-3}, 6e{-3}, 1e{-2}\}$
-> 	- $\beta_1 \in \{0.8, 0.9, 0.95\}$
-> 	- $\beta_2 \in \{0.95, 0.98, 0.99, 0.999\}$
-> 	- LR $\times 0.5$ / $\times 2$ at update 375
-> 	- all log raw + preconditioned + batch sharpness
-> - *Controls*: full batch AdamW (32 seqs, lr 3e-3, $\beta_1$ 0.9, 1500 updates, same as (a) otherwise); (b) with $16\times$ embedding init (raw + preconditioned)
-> - 3 + 1 + 17 runs
-
-**Experiment key:** `a3-edge-of-stability` (all `RUNS` of `p3_edge_of_stability.py`)
+> - *(a) Full batch GD*: constant LR, track $\lambda_{\max}$ through training, then halve / double LR mid-run
+> - *(b) Mini batch AdamW*: constant LR after warmup, track preconditioned sharpness $\lambda^{\text{pre}}_{\max}$ on held-out sequences
+> - *(c) One-factor sweeps* of batch size, LR, $\beta_1$ and $\beta_2$ around the defaults, plus LR halved / doubled mid-run, logging raw, preconditioned and batch sharpness
+> - *Controls*: full batch AdamW, and (b) with larger embedding init
 
 ## Results
 
@@ -118,6 +107,7 @@ state: Done
 - *Warmup* is very crucial for init sharpness (see [[cs312/hessian-during-training|Hessian during training]]) but then does not change much for long term sharpness
 - Sharpness *decreasing* during run below threshold (38) to 20-ish. No particular jitter on train loss.
 - Raw sharpness plots much cleaner than preconditioned sharpness (except for BS runs), usually around 0.03/0.3 of threshold.
+- Preconditioned sharpness on the held-out probe sits **above** threshold for $B \geq 256$ ($\approx 1.8\times$ for the center run), while batch sharpness stays $\approx 0.2\times$
 
 **Dependence on batch size:**
 - $\eta \lambda^{\text{pre}}$ scales with batch size with a factor $B^{0.72}$ (clean power trend)

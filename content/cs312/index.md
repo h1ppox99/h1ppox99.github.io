@@ -3,7 +3,8 @@ title: Deep Learning Alchemy
 publish: true
 kind: notes
 subtitle: CS 312 · experiment notes
-description: "Experiment notes from Stanford's CS 312:."
+description: "Lab notebooks from Stanford's CS 312: one question per campaign,
+  the sweeps that answer it, and what I took away."
 cssclasses:
   - cs312-hub
 ---
@@ -14,17 +15,17 @@ Below are my experiment notes that I built during the [class](https://deep-learn
 
 <ul class="cs312-topics">
 <li class="cs312-a1"><span class="cs312-num">1</span><a href="#1--basics-hyperparameter-tuning-and-scaling">Basics: Hyperparameter tuning and scaling</a></li>
-<li class="cs312-a2"><span class="cs312-num">2</span>Optimization 1: Hyperparameter invariants</li>
+<li class="cs312-a2"><span class="cs312-num">2</span><a href="#2--optimization-1-hyperparameter-invariants">Optimization 1: Hyperparameter invariants</a></li>
 <li class="cs312-a3"><span class="cs312-num">3</span><a href="#3--optimization-2-loss-landscapes">Optimization 2: Loss landscapes</a></li>
 <li class="cs312-a4"><span class="cs312-num">4</span><a href="#4--architecture-1-stability-across-depth-and-time">Architecture 1: Stability across depth and time</a></li>
 <li class="cs312-a5"><span class="cs312-num">5</span><a href="#5--architecture-2-extending-model-capacity">Architecture 2: Extending model capacity</a></li>
-<li class="cs312-a6"><span class="cs312-num">6</span>Generalization: Data-efficient algorithms</li>
+<li class="cs312-a6"><span class="cs312-num">6</span><a href="#6--generalization-data-efficient-algorithms">Generalization: Data-efficient algorithms</a></li>
 <li class="cs312-a7"><span class="cs312-num">7</span><a href="#7--exotic-reinforcement-learning">Exotic: Reinforcement learning</a></li>
 </ul>
 
 Each campaign below states its question, the experiment design, the plots, and the takeaways I drew from them, written as I went. Recall that they are notes and not polished findings. Conclusions from these experiments are not definitive and can vary across settings.
 
-<p class="cs312-stats"><span><b>7</b> assignments</span><span><b>68</b> campaigns</span><span><b>35</b> published so far</span></p>
+<p class="cs312-stats"><span><b>1,583</b> runs</span><span><b>68</b> campaigns</span><span><b>38</b> published so far</span></p>
 
 ## 1 · Basics: Hyperparameter tuning and scaling
 
@@ -33,7 +34,7 @@ Each campaign below states its question, the experiment design, the plots, and t
 > [!campaign] [[cs312/batch-size-sweep|Batch size sweep]]
 > ![[cs312/plots/batch-size-tuning-v1-loss-summary.webp]]
 >
-> *How sensitive is the learning rate as an hyperparameter?*
+> *How sensitive is the batch size as an hyperparameter?*
 >
 > **Takeaway.** In our setting batch size below 128 is fine.
 
@@ -49,7 +50,7 @@ Each campaign below states its question, the experiment design, the plots, and t
 >
 > *How does warmup evolves when learning rate changes? How do they co-vary?*
 >
-> **Takeaway.** Warmup should be chosen before learning rate at a sufficiently high percentage (>1%).
+> **Takeaway.** Optimal LR is independent of warmup.
 
 > [!campaign] [[cs312/warmup-sweep|Warmup sweep]]
 > ![[cs312/plots/warmup-tuning-v1-loss-summary.webp]]
@@ -65,19 +66,12 @@ Each campaign below states its question, the experiment design, the plots, and t
 >
 > **Takeaway.** Weight decay is a **relatively insensitive** hyperparameter
 
-> [!campaign] [[cs312/adam-hyperparams-batch-size-cross-sweep|Adam hyperparams + batch size cross-sweep]]
-> ![[cs312/plots/batch-betas-crosstuning-v1-loss-summary.webp]]
->
-> *How to adjust Adam hyperparameters when changing the batch size?*
->
-> **Takeaway.** Momentum parameters are not very sensitive, apart at extreme batch sizes (OOM 0.01 changes)
-
 > [!campaign] [[cs312/scaling-law-attempt|Scaling law attempt]]
 > ![[cs312/plots/scaling-laws-v1-overlay.webp]]
 >
 > *Can we make predictions across scales for various setups?*
 >
-> **Takeaway.** Scaling laws are less reliable for suboptimal recipes
+> **Takeaway.** Scaling laws are **less reliable for suboptimal recipes**
 
 > [!campaign] [[cs312/bending-scaling-law|Bending scaling law]]
 > ![[cs312/plots/chinchilla-scaling-v1-baseline.webp]]
@@ -102,16 +96,16 @@ Each campaign below states its question, the experiment design, the plots, and t
 > [!campaign] [[cs312/data-repetition-scaling-laws|Data repetition scaling laws]]
 > ![[cs312/plots/data-repetition-v1.webp]]
 >
-> *How does data repetition affect scaling laws? What amount of repetition starts hurting performance?*
+> *How does data repetition affect scaling laws?*
 >
 > **Takeaway.** Mild repetition ($\leq 4$ epochs) is nearly free, and scaling laws stay predictive
 
-> [!campaign] [[cs312/gradient-clipping|Gradient clipping]]
-> ![[cs312/plots/gradient-clipping-v1.webp]]
+> [!campaign] [[cs312/influence-of-hyperparameters-on-activation-and-gradient-norms|Influence of hyperparameters on activation and gradient norms]]
+> ![[cs312/plots/norms-compare-batch-size-trajectory-gradient-layer3.webp]]
 >
-> *How does gradient clipping influence performance and warmup behavior?*
+> *How do specific hyperparameters influence the evolution of activation and gradient norms across training and depth?*
 >
-> **Takeaway.** Gradient clipping is an *insensitive* knob on d8: at 1.0 it only acts during warmup, and even a tight clip at 0.1 does not change the result
+> **Takeaway.** Activation norms and gradient norms have inverse behavior [^1]
 
 > [!campaign] [[cs312/joint-fit-scaling-law|Joint fit scaling law]]
 > ![[cs312/plots/joint-fit-v1.webp]]
@@ -127,16 +121,38 @@ Each campaign below states its question, the experiment design, the plots, and t
 >
 > **Takeaway.** Fixed training length, noise grows with smaller models
 
-> [!campaign] [[cs312/wsd-scaling-law|WSD scaling law]]
-> ![[cs312/plots/wsd-scaling-v1.webp]]
+</div>
+
+<p class="cs312-more">13 more campaign(s) from this assignment still remain to be published.</p>
+
+## 2 · Optimization 1: Hyperparameter invariants
+
+<div class="cs312-grid cs312-a2">
+
+> [!campaign] [[cs312/sgd-adam-and-rmsprop-in-nqm|SGD, Adam and RMSProp in NQM]]
+> ![[cs312/plots/a2-p31a-sgd.webp]]
 >
-> *How should the percentage of cooldown time scale when using WSD scheduler?*
+> *How does the optimal learning rate evolve with batch size in the NQM setting for SGD, Adam and RMSProp?*
 >
-> **Takeaway.** Linear scheduler scales better than WSD (best scheduler in our setting)
+> **Takeaway.** Optimal LR scales **linearly** with batch size for SGD and **sublinearly** for Adam and RMSProp (exponent ≈ 0.9)
+
+> [!campaign] [[cs312/influence-of-noise-scale-curvature-in-nqm|Influence of noise scale & curvature in NQM]]
+> ![[cs312/plots/a2-p31c-noise.webp]]
+>
+> *How are results affected by noise scale in the NQM? Especially scaling exponents.*
+>
+> **Takeaway.** Noise sets the Adam / RMSProp exponent: **square root** scaling once noise dominates $v$, already at $\sigma = 10$
+
+> [!campaign] [[cs312/momentum-and-batch-size-in-nqm|Momentum and batch size in NQM]]
+> ![[cs312/plots/a2-p31d-momentum.webp]]
+>
+> *What does each momentum term (first and second order) do in NQM? What happens at low and large batch sizes?*
+>
+> **Takeaway.** Small batch size: momentum gives **no gain** for SGD or Adam → it only rescales the effective LR $\eta/(1-\mu)$
 
 </div>
 
-<p class="cs312-more">11 more campaign(s) from this assignment are still being written up.</p>
+<p class="cs312-more">4 more campaign(s) from this assignment still remain to be published.</p>
 
 ## 3 · Optimization 2: Loss landscapes
 
@@ -145,7 +161,7 @@ Each campaign below states its question, the experiment design, the plots, and t
 > [!campaign] [[cs312/mode-connectivity|Mode connectivity]]
 > ![[cs312/plots/a3-mode-connectivity-interpolation-2.webp]]
 >
-> *What are the different basins and minima of the loss landscape? How are they connected? What causes training runs to fall into the same or different basins?*
+> *What causes training runs to fall into the same or different basins?*
 >
 > **Takeaway.** Branches move to different basins when independent history dominates $\frac{y}{x} > 5$.
 
@@ -159,14 +175,14 @@ Each campaign below states its question, the experiment design, the plots, and t
 > [!campaign] [[cs312/annealing-and-warmup-during-run|Annealing and warmup during run]]
 > ![[cs312/plots/a3-river-valley-dip-regret.webp]]
 >
-> *If the river valley landscape is accurate, then it should be possible to anneal the learning rate and warmup it during the run without affecting much the final loss. Is this the case? What is the influence of decays and warmup on the final loss? based on its intensity, timing etc...*
+> *What is the effect of annealing the learning rate during a run? How does it affect the final loss?*
 >
 > **Takeaway.** A dip delays training by its lost LR area but does not hurt more than that either.
 
 > [!campaign] [[cs312/edge-of-stability|Edge of stability]]
 > ![[cs312/plots/a3-edge-of-stability-a-full-batch.webp]]
 >
-> *Do we observe edge of stability phenomena in our runs? How does it depend on the full-batch vs. mini-batch setting? How does it depend on hyperparameters?*
+> *Do we observe edge of stability phenomena in our runs?*
 >
 > **Takeaway.** Progressive sharpening in the full batch setting, until EOS at $2/\eta$. Sharpness follows LR changes.
 
@@ -175,14 +191,14 @@ Each campaign below states its question, the experiment design, the plots, and t
 >
 > *Horizon-free schedules could help when training horizon is unknown (as alternatives to the constant LR in wsd). How do they behave? How large is the regret compared to a tuned schedule for each budget?*
 >
-> **Takeaway.** Inverse square root is **very stable** horizon-free schedule which underperforms the tuned schedule by a constant loss (0.08)
+> **Takeaway.** Cooldown recovers most performance from horizon-free schedule, even making inverse square root match the tuned schedule with 500 steps.
 
 > [!campaign] [[cs312/hessian-during-training|Hessian during training]]
 > ![[cs312/plots/a3-inside-the-hessian-a-curvature.webp]]
 >
 > *What is the role of the Hessian? How does the sharpness behaves, how does the normalized sharpness behaves?*
 >
-> **Takeaway.** Sharpness is dependent of the parameter norms for scale invariant layers!
+> **Takeaway.** Sharpness is dominated by the embedding layer at start (small norms into a RMSNorm) and by the head after early training (falling entropy of output distribution: $p$ more peaked)
 
 > [!campaign] [[cs312/sharpness-parametrization|Sharpness parametrization]]
 > ![[cs312/plots/a3-inside-the-hessian-b-decay.webp]]
@@ -191,16 +207,9 @@ Each campaign below states its question, the experiment design, the plots, and t
 >
 > **Takeaway.** Rescaling parameters yields exact sharpness reparametrization by the factor $\frac{1}{\alpha^2}$.
 
-> [!campaign] [[cs312/training-in-and-out-of-top-subspace|Training in and out of top subspace]]
-> ![[cs312/plots/a3-inside-the-hessian-c-subspace.webp]]
->
-> *Gradient is usually in the span of top eigenvectors of the Hessian. Do we observe this in our setting?*
->
-> **Takeaway.** All training happens outside the top-10 directions; using only them diverges. Projection removes the oscillation-driven drift $-\frac{1}{2}\sigma^2 \nabla S$ (central flow) that keeps sharpness at threshold, *if* $\nabla S$ lies mostly outside top-10 (hypothesis, not measured).
-
 </div>
 
-<p class="cs312-more">1 more campaign(s) from this assignment are still being written up.</p>
+<p class="cs312-more">2 more campaign(s) from this assignment still remain to be published.</p>
 
 ## 4 · Architecture 1: Stability across depth and time
 
@@ -222,7 +231,7 @@ Each campaign below states its question, the experiment design, the plots, and t
 
 </div>
 
-<p class="cs312-more">6 more campaign(s) from this assignment are still being written up.</p>
+<p class="cs312-more">6 more campaign(s) from this assignment still remain to be published.</p>
 
 ## 5 · Architecture 2: Extending model capacity
 
@@ -231,9 +240,9 @@ Each campaign below states its question, the experiment design, the plots, and t
 > [!campaign] [[cs312/depth-vs-width|Depth vs width]]
 > ![[cs312/plots/a5-depth-width-directions.webp]]
 >
-> *How should extra compute be spent from d8: depth or width?*
+> *How to scale depth and/or width when increasing budget from the standard recipe?*
 >
-> **Takeaway.** Scaling depth is slightly more effective than scaling width when extrapolating ($2 \times \approx 0.02$ gain). There is no significant difference when increasing budget by less than $1.5 \times$ (within noise).
+> **Takeaway.** Depth and width scaling are comparable. Most important is to maintain the optimal ratio $W/D \approx 64$.
 
 > [!campaign] [[cs312/extra-deep-looping|Extra deep looping]]
 > ![[cs312/plots/looping-ladder.webp]]
@@ -271,11 +280,11 @@ Each campaign below states its question, the experiment design, the plots, and t
 > **Takeaway.** Performance degrades with the number of parameters shared.
 
 > [!campaign] [[cs312/signal-propagation-in-looped-models|Signal propagation in looped models]]
-> ![[cs312/plots/looping-signals-sharing.webp]]
+> ![[cs312/plots/looping-boundary.webp]]
 >
-> *How do activations, gradients and residual updates evolve per pass compared to d8?*
+> *Which boundary map between passes keeps signal propagating through a looped model?*
 >
-> **Takeaway.** At init, correlation between weights in looped models cause mildly larger activation RMS and smaller gradients (2 $\times$). This does not remain during training.
+> **Takeaway.** Using norm helps with making larger relative updates, but requires prelude injection to maintain identity mapping and avoid vanishing gradients.
 
 > [!campaign] [[cs312/softmax-bottleneck|Softmax bottleneck]]
 > ![[cs312/plots/softmax-bottleneck-gradient-energy.webp]]
@@ -293,7 +302,38 @@ Each campaign below states its question, the experiment design, the plots, and t
 
 </div>
 
+## 6 · Generalization: Data-efficient algorithms
+
+<div class="cs312-grid cs312-a6">
+
+> [!campaign] [[cs312/architecture-with-limited-data|Architecture with limited data]]
+> ![[cs312/plots/parameter-scaling-loss.webp]]
+>
+> *Does extra stored capacity (MoE) or saved capacity (looping) change loss at the same active compute?*
+>
+> **Takeaway.** With fixed unique data, more parameters help with strongly diminishing returns and the floor cannot be read off the fit.
+
+> [!campaign] [[cs312/regularization-with-limited-data|Regularization with limited data]]
+> ![[cs312/plots/lr-wd-grid-fit.webp]]
+>
+> *How much weight decay does a model need once it repeats the same data many times? Does LR × WD still organize the losses?*
+>
+> **Takeaway.** LR $\times$ WD dictates quality of the run (best $\approx 3e-3$), and predicts overfitting (too small). Trends favor slightly higher LR at fixed product.
+
+> [!campaign] [[cs312/fine-tuning-with-limited-data|Fine-tuning with limited data]]
+> ![[cs312/plots/ft-a-best.webp]]
+>
+> *Which starting point (related DNA, text, nucleotide noise, scratch) gives the lowest loss on the target pool, and does its advantage shrink with more passes?*
+>
+> **Takeaway.** Related DNA data pretraining helps considerably (-0.04).
+
+</div>
+
+<p class="cs312-more">1 more campaign(s) from this assignment still remain to be published.</p>
+
 ## 7 · Exotic: Reinforcement learning
+
+<p class="cs312-section-intro">Assignment 7 leaves language models for reinforcement learning. A small MLP policy controls MuJoCo's Humanoid and is trained with policy gradients.</p>
 
 <div class="cs312-grid cs312-a7">
 
@@ -306,11 +346,4 @@ Each campaign below states its question, the experiment design, the plots, and t
 
 </div>
 
-<p class="cs312-more">4 more campaign(s) from this assignment are still being written up.</p>
-
-## Coming next
-
-<ul class="cs312-upcoming">
-<li class="cs312-a2"><span><span class="cs312-num">2</span> Optimization 1: Hyperparameter invariants</span><span>7 campaigns</span></li>
-<li class="cs312-a6"><span><span class="cs312-num">6</span> Generalization: Data-efficient algorithms</span><span>4 campaigns</span></li>
-</ul>
+<p class="cs312-more">4 more campaign(s) from this assignment still remain to be published.</p>
